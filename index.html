@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faz Crm — Faz Management</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root{ --ink:#23231f; --muted:#6F6C63; --line:#e5e2d9; --bg:#f7f6f2; --card:#fff;
+         --brand:#173653; --gold:#C9A227; --ok:#1e7d46; --warn:#b5451c; --chip:#eef2f7; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  header{ background:var(--brand); color:#fff; padding:14px 20px; display:flex; align-items:center; gap:14px;
+          border-bottom:3px solid var(--gold); position:sticky; top:0; z-index:5; }
+  header h1{ font-size:19px; margin:0; font-weight:700; letter-spacing:.3px; }
+  header .sub{ font-size:12px; opacity:.75; }
+  header .sp{ flex:1; }
+  .hbtn{ background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.35);
+         padding:7px 13px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
+  .hbtn:hover{ background:rgba(255,255,255,.22); }
+  .hbtn.gold{ background:var(--gold); border-color:var(--gold); color:#1c1c1c; }
+  main{ max-width:1080px; margin:0 auto; padding:18px 16px 60px; }
+  .banner{ background:#fdf3e3; border:1px solid #ecc987; color:#7a5410; border-radius:10px;
+           padding:12px 14px; font-size:13.5px; margin-bottom:14px; }
+  .err{ background:#fdecea; border:1px solid #f0b8b0; color:#8c2b1d; border-radius:10px;
+        padding:12px 14px; font-size:13.5px; margin-bottom:14px; }
+  .stats{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .stat{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; min-width:150px; flex:1; }
+  .stat .k{ font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); }
+  .stat .v{ font-size:20px; font-weight:700; margin-top:3px; }
+  .stat .v.neg{ color:var(--warn); }
+  table{ width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line);
+         border-radius:12px; overflow:hidden; font-size:13.5px; }
+  th{ background:var(--brand); color:#fff; text-align:left; padding:9px 12px; font-size:11px;
+      text-transform:uppercase; letter-spacing:.5px; }
+  td{ padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td{ border-bottom:none; }
+  tr.click{ cursor:pointer; } tr.click:hover td{ background:#faf8f2; }
+  td.num, th.num{ text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  tr.tot td{ font-weight:700; background:#f2f0e9; }
+  .chip{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:700; background:var(--chip); color:var(--brand); }
+  .chip.curso{ background:#e3f2e8; color:var(--ok); }
+  .chip.pend{ background:#fdf3e3; color:#7a5410; }
+  .chip.pag{ background:#e3f2e8; color:var(--ok); }
+  .muted{ color:var(--muted); } .small{ font-size:12px; }
+  .back{ background:none; border:none; color:var(--brand); font-weight:700; font-size:14px; cursor:pointer; padding:0 0 10px; }
+  h2{ font-size:20px; margin:2px 0 4px; } h3{ font-size:15px; margin:22px 0 8px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px 22px; font-size:13.5px; }
+  .grid b{ color:var(--muted); font-weight:600; display:block; font-size:11px; text-transform:uppercase; letter-spacing:.5px; margin-bottom:2px; }
+  form.add{ background:#fbfaf7; border:1px dashed var(--line); border-radius:12px; padding:12px 14px; margin-top:10px; }
+  form.add .row{ display:flex; gap:10px; flex-wrap:wrap; }
+  form.add label{ display:block; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:3px; }
+  form.add .f{ flex:1; min-width:130px; }
+  form.add input, form.add select, form.add textarea{ width:100%; padding:8px 10px; font-size:14px;
+    border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  .btn{ background:var(--brand); color:#fff; border:none; padding:9px 16px; border-radius:9px;
+        font-size:13.5px; font-weight:700; cursor:pointer; margin-top:10px; }
+  .btn.gold{ background:var(--gold); color:#1c1c1c; }
+  .btn.mini{ padding:4px 10px; font-size:12px; margin-top:0; border-radius:7px; }
+  .btn:disabled{ opacity:.5; cursor:default; }
+  .empty{ padding:22px; text-align:center; color:var(--muted); font-size:13.5px; background:var(--card);
+          border:1px solid var(--line); border-radius:12px; }
+  a{ color:var(--brand); font-weight:600; }
+  .spin{ text-align:center; padding:50px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo } = React;
+
+/* ============ CONFIG (patron Gap Crm: CFG + override en localStorage) ============ */
+const CFG = {
+  url: localStorage.getItem('faz_api_url') || '',
+  token: localStorage.getItem('faz_api_token') || 'a46vjmdBU7Qg8IbYm7fIyPn2JE9a06XlsbeAbOFSjW3GFYPl'
+};
+
+const ESTATUS_PROY = ['Cotizado','En curso','Facturado','Cerrado'];
+const CATS_GASTO = ['Labor','Materiales','Herramientas','Renta equipo','Combustible','Otro'];
+
+function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function money(v){ return '$' + num(v).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function today(){ return new Date().toISOString().substring(0,10); }
+
+async function apiRaw(action, params, isPost, body){
+  if(!CFG.url) throw new Error('Backend no configurado: falta la URL del despliegue.');
+  if(!isPost){
+    const q = new URLSearchParams({ action, token: CFG.token, _t: Date.now(), ...params });
+    const res = await fetch(CFG.url + '?' + q.toString(), { cache:'no-store' });
+    return res.json();
+  }
+  const res = await fetch(CFG.url, { method:'POST', cache:'no-store',
+    body: JSON.stringify({ action, token: CFG.token, ...body }) });
+  return res.json();
+}
+async function api(action, params, isPost, body){
+  if(isPost){
+    const r = await apiRaw(action, params, true, body);
+    if(!r.ok) throw new Error(r.error || 'Error del backend');
+    return r;
+  }
+  let lastErr = null;
+  for(let i=0;i<3;i++){
+    try{ const r = await apiRaw(action, params, false);
+      if(!r.ok) throw new Error(r.error || 'Error del backend');
+      return r;
+    }catch(e){ lastErr = e; await new Promise(s=>setTimeout(s, 700*(i+1))); }
+  }
+  throw lastErr;
+}
+const listTab = async (tab) => (await api('list', { tab })).rows || [];
+const createRec = (tab, record) => api('create', null, true, { tab, record });
+const updateRec = (tab, id, fields) => api('update', null, true, { tab, id, fields });
+
+function totales(p, draws, gastos, pagos){
+  const ds = draws.filter(d => d.proyectoId === p.id);
+  const facturado = ds.reduce((s,d)=>s+num(d.monto),0);
+  const cobrado = ds.filter(d=>d.estatusPago==='Pagado').reduce((s,d)=>s+num(d.monto),0);
+  const g = gastos.filter(x=>x.proyectoId===p.id).reduce((s,x)=>s+num(x.monto),0);
+  const pc = pagos.filter(x=>x.proyectoId===p.id).reduce((s,x)=>s+num(x.monto),0);
+  return { contrato:num(p.montoContrato), facturado, cobrado, porCobrar:facturado-cobrado,
+           gastos:g, cuadrilla:pc, margen:facturado-g-pc };
+}
+
+function AddForm({ fields, onSubmit, submitLabel }){
+  const [vals, setVals] = useState({});
+  const [busy, setBusy] = useState(false);
+  const set = (k,v)=>setVals(prev=>({...prev,[k]:v}));
+  const submit = async (e)=>{ e.preventDefault(); setBusy(true);
+    try{ await onSubmit(vals); setVals({}); } finally{ setBusy(false); } };
+  return (
+    <form className="add" onSubmit={submit}>
+      <div className="row">
+        {fields.map(f=>(
+          <div className="f" key={f.k} style={f.wide?{flex:'2 1 260px'}:{}}>
+            <label>{f.label}{f.req?' *':''}</label>
+            {f.type==='select'
+              ? <select value={vals[f.k]||f.def||''} onChange={e=>set(f.k,e.target.value)} required={!!f.req}>
+                  {(f.options||[]).map(o=><option key={o} value={o}>{o}</option>)}
+                </select>
+              : f.type==='textarea'
+              ? <textarea value={vals[f.k]||''} onChange={e=>set(f.k,e.target.value)} rows="2" />
+              : <input type={f.type||'text'} value={vals[f.k]||f.def||''} required={!!f.req}
+                       onChange={e=>set(f.k,e.target.value)} placeholder={f.ph||''} />}
+          </div>
+        ))}
+      </div>
+      <button className="btn" disabled={busy}>{busy?'Guardando…':(submitLabel||'Agregar')}</button>
+    </form>
+  );
+}
+
+function ProyectoDetalle({ p, data, reload, setError }){
+  const { draws, gastos, pagos, documentos } = data;
+  const t = totales(p, draws, gastos, pagos);
+  const ds = draws.filter(d=>d.proyectoId===p.id);
+  const gs = gastos.filter(g=>g.proyectoId===p.id);
+  const ps = pagos.filter(x=>x.proyectoId===p.id);
+  const docs = documentos.filter(d=>d.proyectoId===p.id);
+
+  const add = (tab) => async (vals)=>{ try{ await createRec(tab, { ...vals, proyectoId: p.id }); reload(); }
+                                       catch(e){ setError(String(e.message||e)); } };
+  const marcarPagado = async (d)=>{ const f = prompt('Fecha de pago (YYYY-MM-DD):', today()); if(f===null) return;
+    try{ await updateRec('draws', d.id, { estatusPago:'Pagado', fechaPagado:f }); reload(); }
+    catch(e){ setError(String(e.message||e)); } };
+  const togglePago = async (x)=>{ try{ await updateRec('pagoscuadrilla', x.id,
+      { estatus: x.estatus==='Pagado' ? 'Pendiente' : 'Pagado' }); reload(); }
+    catch(e){ setError(String(e.message||e)); } };
+
+  return (
+    <div>
+      <div className="card">
+        <div className="grid">
+          <div><b>Proyecto</b>{p.id} — {p.nombre}</div>
+          <div><b>Cliente</b>{p.cliente||'—'}</div>
+          <div><b>Dirección</b>{p.direccion||'—'}</div>
+          <div><b>Tipo de trabajo</b>{p.tipoTrabajo||'—'}</div>
+          <div><b>Método de cobro</b>{p.metodoCobro||'—'}</div>
+          <div><b>Estatus</b><span className={'chip'+(p.estatus==='En curso'?' curso':'')}>{p.estatus}</span></div>
+          <div><b>Fecha de inicio</b>{p.fechaInicio||'—'}</div>
+        </div>
+        {p.notas ? <p className="small" style={{marginTop:12, whiteSpace:'pre-wrap'}}><b>Notas: </b>{p.notas}</p> : null}
+      </div>
+
+      <div className="stats">
+        <div className="stat"><div className="k">Contrato</div><div className="v">{money(t.contrato)}</div></div>
+        <div className="stat"><div className="k">Facturado</div><div className="v">{money(t.facturado)}</div></div>
+        <div className="stat"><div className="k">Cobrado</div><div className="v">{money(t.cobrado)}</div></div>
+        <div className="stat"><div className="k">Por cobrar</div><div className="v">{money(t.porCobrar)}</div></div>
+        <div className="stat"><div className="k">Gastos</div><div className="v">{money(t.gastos)}</div></div>
+        <div className="stat"><div className="k">Cuadrilla</div><div className="v">{money(t.cuadrilla)}</div></div>
+        <div className="stat"><div className="k">Margen</div><div className={'v'+(t.margen<0?' neg':'')}>{money(t.margen)}</div></div>
+      </div>
+
+      <h3>Draws / Invoices</h3>
+      {ds.length ? <table><thead><tr><th>#</th><th>Invoice</th><th>Descripción</th><th className="num">Monto</th><th>Enviado</th><th>Pagado</th><th>Estatus</th><th></th></tr></thead>
+        <tbody>{ds.map(d=>(
+          <tr key={d.id}><td>{d.numeroDraw}</td><td>{d.invoiceNum}</td><td>{d.descripcion}</td>
+            <td className="num">{money(d.monto)}</td><td>{d.fechaEnviado||'—'}</td><td>{d.fechaPagado||'—'}</td>
+            <td><span className={'chip '+(d.estatusPago==='Pagado'?'pag':'pend')}>{d.estatusPago}</span></td>
+            <td>{d.estatusPago!=='Pagado' ? <button className="btn mini gold" onClick={()=>marcarPagado(d)}>Marcar pagado</button> : null}</td></tr>
+        ))}</tbody></table> : <div className="empty">Sin draws todavía.</div>}
+      <AddForm submitLabel="Agregar draw" onSubmit={add('draws')} fields={[
+        {k:'numeroDraw', label:'# Draw', type:'number', req:1},
+        {k:'invoiceNum', label:'Invoice (FM-#####)', ph:'FM-00222'},
+        {k:'descripcion', label:'Descripción', wide:1},
+        {k:'monto', label:'Monto', type:'number', req:1},
+        {k:'fechaEnviado', label:'Fecha enviado', type:'date', def:today()},
+        {k:'estatusPago', label:'Estatus', type:'select', options:['Pendiente','Pagado'], def:'Pendiente'},
+        {k:'fechaPagado', label:'Fecha pagado', type:'date'},
+      ]} />
+
+      <h3>Gastos del proyecto</h3>
+      {gs.length ? <table><thead><tr><th>Fecha</th><th>Categoría</th><th>Proveedor</th><th>Descripción</th><th className="num">Monto</th><th>Recibo</th></tr></thead>
+        <tbody>{gs.map(g=>(
+          <tr key={g.id}><td>{g.fecha}</td><td>{g.categoria}</td><td>{g.proveedor}</td><td>{g.descripcion}</td>
+            <td className="num">{money(g.monto)}</td>
+            <td>{g.reciboUrl ? <a href={g.reciboUrl} target="_blank" rel="noreferrer">Ver</a> : <span className="muted">—</span>}</td></tr>
+        ))}<tr className="tot"><td colSpan="4">Total gastos</td><td className="num">{money(t.gastos)}</td><td></td></tr></tbody></table>
+        : <div className="empty">Sin gastos todavía.</div>}
+      <AddForm submitLabel="Agregar gasto" onSubmit={add('gastos')} fields={[
+        {k:'fecha', label:'Fecha', type:'date', def:today(), req:1},
+        {k:'categoria', label:'Categoría', type:'select', options:CATS_GASTO, def:'Materiales'},
+        {k:'proveedor', label:'Proveedor'},
+        {k:'descripcion', label:'Descripción', wide:1},
+        {k:'monto', label:'Monto', type:'number', req:1},
+        {k:'reciboUrl', label:'URL del recibo (Drive)'},
+      ]} />
+
+      <h3>Pagos a cuadrilla</h3>
+      {ps.length ? <table><thead><tr><th>Fecha</th><th>Receptor</th><th>Concepto</th><th className="num">Monto</th><th>Estatus</th><th></th></tr></thead>
+        <tbody>{ps.map(x=>(
+          <tr key={x.id}><td>{x.fecha}</td><td>{x.receptor||<span className="muted">(sin nombre)</span>}</td><td>{x.concepto}</td>
+            <td className="num">{money(x.monto)}</td>
+            <td><span className={'chip '+(x.estatus==='Pagado'?'pag':'pend')}>{x.estatus}</span></td>
+            <td><button className="btn mini" onClick={()=>togglePago(x)}>{x.estatus==='Pagado'?'Marcar pendiente':'Marcar pagado'}</button></td></tr>
+        ))}<tr className="tot"><td colSpan="3">Total cuadrilla</td><td className="num">{money(t.cuadrilla)}</td><td></td><td></td></tr></tbody></table>
+        : <div className="empty">Sin pagos a cuadrilla todavía.</div>}
+      <AddForm submitLabel="Agregar pago a cuadrilla" onSubmit={add('pagoscuadrilla')} fields={[
+        {k:'fecha', label:'Fecha', type:'date', def:today(), req:1},
+        {k:'receptor', label:'Receptor (nombre)', req:1},
+        {k:'concepto', label:'Concepto', wide:1},
+        {k:'monto', label:'Monto', type:'number', req:1},
+        {k:'estatus', label:'Estatus', type:'select', options:['Pagado','Pendiente'], def:'Pagado'},
+      ]} />
+
+      <h3>Documentos</h3>
+      {docs.length ? <table><thead><tr><th>Documento</th><th>Fecha</th><th>Link</th></tr></thead>
+        <tbody>{docs.map(d=>(
+          <tr key={d.id}><td>{d.label}</td><td>{d.fecha||'—'}</td>
+            <td>{d.url ? <a href={d.url} target="_blank" rel="noreferrer">Abrir</a> : '—'}</td></tr>
+        ))}</tbody></table> : <div className="empty">Sin documentos todavía.</div>}
+      <AddForm submitLabel="Agregar documento" onSubmit={add('documentos')} fields={[
+        {k:'label', label:'Nombre / tipo', req:1, wide:1},
+        {k:'url', label:'URL (Drive)', wide:1},
+        {k:'fecha', label:'Fecha', type:'date', def:today()},
+      ]} />
+    </div>
+  );
+}
+
+function App(){
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [sel, setSel] = useState(null);
+  const [showNew, setShowNew] = useState(false);
+  const [showCfg, setShowCfg] = useState(false);
+  const [cfgUrl, setCfgUrl] = useState(CFG.url);
+  const [cfgTok, setCfgTok] = useState(CFG.token);
+
+  const reload = async ()=>{
+    try{
+      const [proyectos, draws, gastos, pagos, documentos] = await Promise.all(
+        ['proyectos','draws','gastos','pagoscuadrilla','documentos'].map(listTab));
+      setData({ proyectos, draws, gastos, pagos, documentos }); setError('');
+    }catch(e){ setError(String(e.message||e)); }
+  };
+  useEffect(()=>{ reload(); },[]);
+
+  const totGen = useMemo(()=>{
+    if(!data) return null;
+    const rows = data.proyectos.map(p=>({ p, t: totales(p, data.draws, data.gastos, data.pagos) }));
+    const sum = (k)=>rows.reduce((s,r)=>s+r.t[k],0);
+    return { rows, contrato:sum('contrato'), facturado:sum('facturado'), cobrado:sum('cobrado'),
+             gastos:sum('gastos'), cuadrilla:sum('cuadrilla'), margen:sum('margen') };
+  },[data]);
+
+  const selP = data && sel ? data.proyectos.find(p=>p.id===sel) : null;
+
+  const saveCfg = ()=>{ localStorage.setItem('faz_api_url', cfgUrl.trim());
+    localStorage.setItem('faz_api_token', cfgTok.trim()); location.reload(); };
+
+  return (
+    <div>
+      <header>
+        <div><h1>FAZ CRM</h1><div className="sub">Faz Management — Proyectos de construcción</div></div>
+        <div className="sp"></div>
+        <button className="hbtn" onClick={()=>setShowCfg(!showCfg)}>Config</button>
+        <button className="hbtn" onClick={reload}>↻ Actualizar</button>
+        <button className="hbtn gold" onClick={()=>{ setSel(null); setShowNew(!showNew); }}>+ Nuevo proyecto</button>
+      </header>
+      <main>
+        {showCfg && <div className="card">
+          <b>Configuración del backend</b>
+          <form className="add" onSubmit={e=>{e.preventDefault(); saveCfg();}}>
+            <div className="row">
+              <div className="f" style={{flex:'2 1 320px'}}><label>URL del backend (Apps Script)</label>
+                <input value={cfgUrl} onChange={e=>setCfgUrl(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" /></div>
+              <div className="f"><label>Token</label>
+                <input value={cfgTok} onChange={e=>setCfgTok(e.target.value)} /></div>
+            </div>
+            <button className="btn">Guardar y recargar</button>
+          </form>
+        </div>}
+        {!CFG.url && <div className="banner">⚠️ El backend aún no está conectado: falta desplegar el Apps Script y pegar su URL en <b>Config</b>. La hoja “Faz Crm” ya existe con los proyectos cargados.</div>}
+        {error && <div className="err">⚠️ {error}</div>}
+        {!data && !error && <div className="spin">Cargando…</div>}
+
+        {data && !selP && <>
+          <div className="stats">
+            <div className="stat"><div className="k">Contratos (pipeline)</div><div className="v">{money(totGen.contrato)}</div></div>
+            <div className="stat"><div className="k">Facturado</div><div className="v">{money(totGen.facturado)}</div></div>
+            <div className="stat"><div className="k">Cobrado</div><div className="v">{money(totGen.cobrado)}</div></div>
+            <div className="stat"><div className="k">Gastos + cuadrilla</div><div className="v">{money(totGen.gastos + totGen.cuadrilla)}</div></div>
+            <div className="stat"><div className="k">Margen</div><div className={'v'+(totGen.margen<0?' neg':'')}>{money(totGen.margen)}</div></div>
+          </div>
+
+          {showNew && <div className="card"><b>Nuevo proyecto</b>
+            <AddForm submitLabel="Crear proyecto" onSubmit={async (vals)=>{
+              try{ await createRec('proyectos', vals); setShowNew(false); reload(); }
+              catch(e){ setError(String(e.message||e)); } }} fields={[
+              {k:'nombre', label:'Nombre del proyecto', req:1, wide:1},
+              {k:'cliente', label:'Cliente / builder'},
+              {k:'direccion', label:'Dirección', wide:1},
+              {k:'tipoTrabajo', label:'Tipo de trabajo', def:'Framing — labor only'},
+              {k:'metodoCobro', label:'Método de cobro', wide:1},
+              {k:'montoContrato', label:'Monto del contrato', type:'number'},
+              {k:'estatus', label:'Estatus', type:'select', options:ESTATUS_PROY, def:'Cotizado'},
+              {k:'fechaInicio', label:'Fecha de inicio', type:'date'},
+              {k:'notas', label:'Notas', type:'textarea', wide:1},
+            ]} />
+          </div>}
+
+          <table>
+            <thead><tr><th>Proyecto</th><th>Cliente</th><th>Estatus</th><th className="num">Contrato</th>
+              <th className="num">Facturado</th><th className="num">Cobrado</th><th className="num">Por cobrar</th>
+              <th className="num">Gastos</th><th className="num">Cuadrilla</th><th className="num">Margen</th></tr></thead>
+            <tbody>
+              {totGen.rows.map(({p,t})=>(
+                <tr key={p.id} className="click" onClick={()=>setSel(p.id)}>
+                  <td><b>{p.nombre}</b><div className="small muted">{p.id} · {p.direccion||''}</div></td>
+                  <td>{p.cliente||'—'}</td>
+                  <td><span className={'chip'+(p.estatus==='En curso'?' curso':'')}>{p.estatus}</span></td>
+                  <td className="num">{money(t.contrato)}</td>
+                  <td className="num">{money(t.facturado)}</td>
+                  <td className="num">{money(t.cobrado)}</td>
+                  <td className="num">{money(t.porCobrar)}</td>
+                  <td className="num">{money(t.gastos)}</td>
+                  <td className="num">{money(t.cuadrilla)}</td>
+                  <td className="num" style={{fontWeight:700, color:t.margen<0?'var(--warn)':'inherit'}}>{money(t.margen)}</td>
+                </tr>
+              ))}
+              <tr className="tot"><td colSpan="3">Totales</td>
+                <td className="num">{money(totGen.contrato)}</td><td className="num">{money(totGen.facturado)}</td>
+                <td className="num">{money(totGen.cobrado)}</td><td className="num">{money(totGen.facturado-totGen.cobrado)}</td>
+                <td className="num">{money(totGen.gastos)}</td><td className="num">{money(totGen.cuadrilla)}</td>
+                <td className="num">{money(totGen.margen)}</td></tr>
+            </tbody>
+          </table>
+          <p className="small muted">Margen = facturado − gastos − pagos a cuadrilla. Toca un proyecto para ver draws, gastos, pagos y documentos.</p>
+        </>}
+
+        {data && selP && <>
+          <button className="back" onClick={()=>setSel(null)}>← Todos los proyectos</button>
+          <h2>{selP.nombre}</h2>
+          <ProyectoDetalle p={selP} data={data} reload={reload} setError={setError} />
+        </>}
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
