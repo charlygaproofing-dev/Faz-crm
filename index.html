@@ -44,6 +44,8 @@
   .chip.curso{ background:#e3f2e8; color:var(--ok); }
   .chip.pend{ background:#fdf3e3; color:#7a5410; }
   .chip.pag{ background:#e3f2e8; color:var(--ok); }
+  .chip.venc{ background:#fdecea; color:#8c2b1d; }
+  .chip.porv{ background:#fdf3e3; color:#7a5410; }
   .muted{ color:var(--muted); } .small{ font-size:12px; }
   .back{ background:none; border:none; color:var(--brand); font-weight:700; font-size:14px; cursor:pointer; padding:0 0 10px; }
   h2{ font-size:20px; margin:2px 0 4px; } h3{ font-size:15px; margin:22px 0 8px; }
@@ -84,6 +86,14 @@ const CATS_GASTO = ['Labor','Materiales','Herramientas','Renta equipo','Combusti
 function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
 function money(v){ return '$' + num(v).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
 function today(){ return new Date().toISOString().substring(0,10); }
+function entregaChip(p){
+  if(!p.fechaCompromiso || p.estatus==='Cerrado') return null;
+  const fc = String(p.fechaCompromiso).substring(0,10);
+  if(fc < today()) return <span className="chip venc">VENCIDO</span>;
+  const lim = new Date(); lim.setDate(lim.getDate()+7);
+  if(fc <= lim.toISOString().substring(0,10)) return <span className="chip porv">Por vencer</span>;
+  return null;
+}
 
 async function apiRaw(action, params, isPost, body){
   if(!CFG.url) throw new Error('Backend no configurado: falta la URL del despliegue.');
@@ -181,6 +191,7 @@ function ProyectoDetalle({ p, data, reload, setError }){
           <div><b>Método de cobro</b>{p.metodoCobro||'—'}</div>
           <div><b>Estatus</b><span className={'chip'+(p.estatus==='En curso'?' curso':'')}>{p.estatus}</span></div>
           <div><b>Fecha de inicio</b>{p.fechaInicio||'—'}</div>
+          <div><b>Fecha compromiso de entrega</b>{p.fechaCompromiso ? <>{String(p.fechaCompromiso).substring(0,10)} {entregaChip(p)}</> : '—'}</div>
         </div>
         {p.notas ? <p className="small" style={{marginTop:12, whiteSpace:'pre-wrap'}}><b>Notas: </b>{p.notas}</p> : null}
       </div>
@@ -340,12 +351,13 @@ function App(){
               {k:'montoContrato', label:'Monto del contrato', type:'number'},
               {k:'estatus', label:'Estatus', type:'select', options:ESTATUS_PROY, def:'Cotizado'},
               {k:'fechaInicio', label:'Fecha de inicio', type:'date'},
+              {k:'fechaCompromiso', label:'Fecha compromiso de entrega', type:'date'},
               {k:'notas', label:'Notas', type:'textarea', wide:1},
             ]} />
           </div>}
 
           <table>
-            <thead><tr><th>Proyecto</th><th>Cliente</th><th>Estatus</th><th className="num">Contrato</th>
+            <thead><tr><th>Proyecto</th><th>Cliente</th><th>Estatus</th><th>Entrega</th><th className="num">Contrato</th>
               <th className="num">Facturado</th><th className="num">Cobrado</th><th className="num">Por cobrar</th>
               <th className="num">Gastos</th><th className="num">Cuadrilla</th><th className="num">Margen</th></tr></thead>
             <tbody>
@@ -354,6 +366,7 @@ function App(){
                   <td><b>{p.nombre}</b><div className="small muted">{p.id} · {p.direccion||''}</div></td>
                   <td>{p.cliente||'—'}</td>
                   <td><span className={'chip'+(p.estatus==='En curso'?' curso':'')}>{p.estatus}</span></td>
+                  <td>{p.fechaCompromiso ? <>{String(p.fechaCompromiso).substring(0,10)} {entregaChip(p)}</> : '—'}</td>
                   <td className="num">{money(t.contrato)}</td>
                   <td className="num">{money(t.facturado)}</td>
                   <td className="num">{money(t.cobrado)}</td>
@@ -363,7 +376,7 @@ function App(){
                   <td className="num" style={{fontWeight:700, color:t.margen<0?'var(--warn)':'inherit'}}>{money(t.margen)}</td>
                 </tr>
               ))}
-              <tr className="tot"><td colSpan="3">Totales</td>
+              <tr className="tot"><td colSpan="4">Totales</td>
                 <td className="num">{money(totGen.contrato)}</td><td className="num">{money(totGen.facturado)}</td>
                 <td className="num">{money(totGen.cobrado)}</td><td className="num">{money(totGen.facturado-totGen.cobrado)}</td>
                 <td className="num">{money(totGen.gastos)}</td><td className="num">{money(totGen.cuadrilla)}</td>
