@@ -7,6 +7,7 @@
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+<script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
   :root{ --ink:#23231f; --muted:#6F6C63; --line:#e5e2d9; --bg:#f7f6f2; --card:#fff;
          --brand:#173653; --gold:#C9A227; --ok:#1e7d46; --warn:#b5451c; --chip:#eef2f7; }
@@ -137,6 +138,83 @@ async function api(action, params, isPost, body){
 const listTab = async (tab) => (await api('list', { tab })).rows || [];
 const createRec = (tab, record) => api('create', null, true, { tab, record });
 const updateRec = (tab, id, fields) => api('update', null, true, { tab, id, fields });
+
+/* ============ INVOICE PDF (desde un draw) — MISMO formato FM-00221/FM-00223 ============ */
+function fmtDateEN(iso){
+  if(!iso) return '';
+  const dt = new Date(String(iso).substring(0,10) + 'T12:00:00');
+  if(isNaN(dt)) return String(iso);
+  return dt.toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
+}
+async function invoicePDF(p, d){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'pt', format:'letter' });
+  const navy = [31,56,100], ink = [35,35,35], gray = [80,80,80], band = [31,58,95], totalFill = [217,226,240];
+  const X = 31, TX = 43, TW = 496, amtR = 350;
+  // Logo FM (el mismo de los invoices FM); si falla la carga, sigue sin logo
+  try{
+    const blob = await (await fetch('faz-logo.png')).blob();
+    const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+    doc.addImage(dataUrl, 'PNG', X, 24, 64, 64);
+  }catch(e){ /* sin logo */ }
+  doc.setTextColor(...navy); doc.setFont('helvetica','bold'); doc.setFontSize(15);
+  doc.text('FAZ MANAGEMENT LLC', 108, 45);
+  doc.setTextColor(...gray); doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+  doc.text('Framing - Labor Only', 108, 64);
+  // Titulo
+  doc.setTextColor(...navy); doc.setFont('helvetica','bold'); doc.setFontSize(13);
+  doc.text('PROGRESS BILLING - DRAW #' + (d.numeroDraw || ''), X, 115);
+  // Campos
+  let y = 139;
+  const field = (label, value) => {
+    doc.setTextColor(...ink); doc.setFont('helvetica','bold'); doc.setFontSize(10);
+    doc.text(label, TX, y);
+    const w = doc.getTextWidth(label);
+    doc.setFont('helvetica','normal');
+    const ls = doc.splitTextToSize(String(value || '—'), X + TW - TX - w - 6);
+    doc.text(ls, TX + w + 4, y);
+    y += 17 * ls.length;
+  };
+  field('Project:', String(p.nombre || '') + (p.direccion ? ' - ' + p.direccion : ''));
+  field('Submitted to:', p.cliente);
+  field('Invoice:', d.invoiceNum);
+  field('Date:', fmtDateEN(d.fechaEnviado || today()));
+  y += 8;
+  // Linea de trabajo del periodo
+  const desc = String(d.descripcion || ('Framing labor - ' + (p.nombre || '')));
+  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...ink);
+  const workLines = doc.splitTextToSize('Work completed in this period - ' + desc.charAt(0).toLowerCase() + desc.slice(1), TW - 12);
+  doc.text(workLines, TX, y); y += 15 * workLines.length + 8;
+  // Tabla
+  doc.setFillColor(...band); doc.rect(X, y, TW, 22, 'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(9.5);
+  doc.text('# Description', 51, y + 15);
+  doc.text('Amount', amtR, y + 15, { align:'right' });
+  y += 22;
+  doc.setTextColor(...ink); doc.setFont('helvetica','normal'); doc.setFontSize(10);
+  const itemLines = doc.splitTextToSize(desc, amtR - 70);
+  doc.text('1', TX, y + 15);
+  doc.text(itemLines, 58, y + 15);
+  doc.text(money(d.monto), amtR, y + 15, { align:'right' });
+  y += 15 * itemLines.length + 7;
+  // Total
+  doc.setFillColor(...totalFill); doc.rect(X, y, TW, 24, 'F');
+  doc.setTextColor(...ink); doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
+  doc.text('DRAW #' + (d.numeroDraw || '') + ' TOTAL - LABOR ONLY', TX, y + 16);
+  doc.text(money(d.monto), amtR, y + 16, { align:'right' });
+  y += 24 + 22;
+  // Notas
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+  const noteLines = doc.splitTextToSize('Notes: Labor only - no materials included.', TW - 12);
+  doc.text(noteLines, TX, y); y += 14 * noteLines.length;
+  if(d.estatusPago === 'Pagado'){
+    doc.setTextColor(30,125,70); doc.setFont('helvetica','bold'); doc.setFontSize(10);
+    doc.text('PAID' + (d.fechaPagado ? ' - ' + fmtDateEN(d.fechaPagado) : ''), TX, y + 4);
+  }
+  const fname = ((d.invoiceNum || 'Invoice') + '-' + String(p.nombre || 'Proyecto')).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-') + '.pdf';
+  doc.save(fname);
+}
+
 
 function totales(p, draws, gastos, pagos){
   const ds = draws.filter(d => d.proyectoId === p.id);
@@ -409,7 +487,7 @@ function ProyectoDetalle({ p, data, reload, setError }){
           <tr key={d.id}><td>{d.numeroDraw}</td><td>{d.invoiceNum}</td><td>{d.descripcion}</td>
             <td className="num">{money(d.monto)}</td><td>{d.fechaEnviado||'—'}</td><td>{d.fechaPagado||'—'}</td>
             <td><span className={'chip '+(d.estatusPago==='Pagado'?'pag':'pend')}>{d.estatusPago}</span></td>
-            <td>{d.estatusPago!=='Pagado' ? <button className="btn mini gold" onClick={()=>marcarPagado(d)}>Marcar pagado</button> : null}</td></tr>
+            <td><button className="btn mini" onClick={()=>invoicePDF(p, d)}>PDF</button>{d.estatusPago!=='Pagado' ? <button className="btn mini gold" onClick={()=>marcarPagado(d)}>Marcar pagado</button> : null}</td></tr>
         ))}</tbody></table> : <div className="empty">Sin draws todavía.</div>}
       <AddForm submitLabel="Agregar draw" onSubmit={add('draws')} fields={[
         {k:'numeroDraw', label:'# Draw', type:'number', req:1},
