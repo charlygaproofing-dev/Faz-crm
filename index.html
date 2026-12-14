@@ -16,6 +16,8 @@
           border-bottom:3px solid var(--gold); position:sticky; top:0; z-index:5; }
   header h1{ font-size:19px; margin:0; font-weight:700; letter-spacing:.3px; }
   header .sub{ font-size:12px; opacity:.75; }
+  header .logo{ background:#fff; border-radius:10px; padding:5px 12px; display:flex; align-items:center; flex:none; }
+  header .logo img{ height:44px; width:auto; display:block; }
   header .sp{ flex:1; }
   .hbtn{ background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.35);
          padding:7px 13px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
@@ -503,7 +505,7 @@ function App(){
   return (
     <div>
       <header>
-        <div><h1>FAZ CRM</h1><div className="sub">Faz Management — Proyectos de construcción</div></div>
+        <div className="logo"><img src="assets/logo-faz-construction.png" alt="Faz Management Construction" /></div>
         <div className="sp"></div>
         <button className="hbtn" onClick={()=>setShowCfg(!showCfg)}>Config</button>
         <button className="hbtn" onClick={reload}>↻ Actualizar</button>
