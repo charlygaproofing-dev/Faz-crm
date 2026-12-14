@@ -67,6 +67,17 @@
           border:1px solid var(--line); border-radius:12px; }
   a{ color:var(--brand); font-weight:600; }
   .spin{ text-align:center; padding:50px; color:var(--muted); }
+  .vtabs{ display:flex; gap:8px; margin:0 0 14px; flex-wrap:wrap; }
+  .vtab{ background:var(--card); border:1px solid var(--line); color:var(--muted); padding:8px 16px;
+         border-radius:9px; font-size:13.5px; font-weight:700; cursor:pointer; }
+  .vtab.on{ background:var(--brand); color:#fff; border-color:var(--brand); }
+  .rep-head{ border-top:4px solid var(--gold); }
+  @media print{
+    header, .noprint, .back, form.add, .vtabs{ display:none !important; }
+    body{ background:#fff; }
+    main{ max-width:none; padding:0; }
+    .card, table, .stat{ break-inside:avoid; }
+  }
 </style>
 </head>
 <body>
@@ -81,7 +92,7 @@ const CFG = {
 };
 
 const ESTATUS_PROY = ['Cotizado','En curso','Facturado','Cerrado'];
-const CATS_GASTO = ['Labor','Materiales','Herramientas','Renta equipo','Combustible','Otro'];
+const CATS_GASTO = ['Labor','Materiales','Herramientas','Renta equipo','Combustible','Comisión','Seguro','Otro'];
 
 function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
 function money(v){ return '$' + num(v).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
@@ -135,6 +146,183 @@ function totales(p, draws, gastos, pagos){
            gastos:g, cuadrilla:pc, margen:facturado-g-pc };
 }
 
+/* ============ INFORME FINANCIERO (Job Cost Report por proyecto) ============
+ * Definiciones:
+ * - Facturado = suma de draws; Cobrado = draws con estatusPago 'Pagado'.
+ * - Labor del informe = PagosCuadrilla (todos) + Gastos categoria 'Labor'.
+ * - Costos reales por categoria salen de Gastos; 'Otros' = cualquier otra categoria.
+ * - Egresos (caja) = todos los Gastos del proyecto + PagosCuadrilla ya 'Pagado'
+ *   (los gastos se consideran pagados al registrarse, como en el resto de la app).
+ * - Contrato revisado = montoContrato + ordenesCambio. Las fases (Parte A/B)
+ *   son el desglose informativo del contrato original.
+ * - Presupuesto por categoria vive en columnas ppto* de Proyectos. */
+const CATS_INFORME = ['Labor','Materiales','Renta equipo','Herramientas','Combustible','Comisión'];
+
+function informeData(p, draws, gastos, pagos){
+  const ds = draws.filter(d=>d.proyectoId===p.id);
+  const gs = gastos.filter(g=>g.proyectoId===p.id);
+  const ps = pagos.filter(x=>x.proyectoId===p.id);
+  const facturado = ds.reduce((s,d)=>s+num(d.monto),0);
+  const cobrado = ds.filter(d=>d.estatusPago==='Pagado').reduce((s,d)=>s+num(d.monto),0);
+  const retPct = num(p.retencionPct);
+  const oc = num(p.ordenesCambio);
+  const contratoRev = num(p.montoContrato) + oc;
+  const cat = (c)=>gs.filter(g=>g.categoria===c).reduce((s,g)=>s+num(g.monto),0);
+  const cuadTotal = ps.reduce((s,x)=>s+num(x.monto),0);
+  const cuadPagada = ps.filter(x=>x.estatus==='Pagado').reduce((s,x)=>s+num(x.monto),0);
+  const costos = [
+    { label:'Labor — pagos a cuadrilla', real: cuadTotal + cat('Labor'), ppto: num(p.pptoLabor) },
+    { label:'Materiales', real: cat('Materiales'), ppto: num(p.pptoMateriales) },
+    { label:'Renta de equipo', real: cat('Renta equipo'), ppto: num(p.pptoRentaEquipo) },
+    { label:'Herramientas', real: cat('Herramientas'), ppto: num(p.pptoHerramientas) },
+    { label:'Combustible', real: cat('Combustible'), ppto: num(p.pptoCombustible) },
+    { label:'Comisión (Damián)', real: cat('Comisión'), ppto: num(p.pptoComision) },
+    { label:'Otros gastos', real: gs.filter(g=>CATS_INFORME.indexOf(g.categoria)<0).reduce((s,g)=>s+num(g.monto),0), ppto: num(p.pptoOtro) },
+  ];
+  const totalCostos = costos.reduce((s,c)=>s+c.real,0);
+  const totalPpto = costos.reduce((s,c)=>s+c.ppto,0);
+  const totalGastos = gs.reduce((s,g)=>s+num(g.monto),0);
+  const egresos = totalGastos + cuadPagada;
+  return { ds, gs, ps, facturado, cobrado, retPct, retencion: facturado*retPct/100, oc,
+    contratoRev, porCobrarFact: facturado-cobrado, saldoContrato: contratoRev-cobrado,
+    pctFact: contratoRev>0 ? facturado/contratoRev*100 : 0,
+    costos, totalCostos, totalPpto, egresos,
+    utilidad: contratoRev-totalCostos,
+    margen: contratoRev>0 ? (contratoRev-totalCostos)/contratoRev*100 : 0,
+    caja: cobrado-egresos,
+    pctPpto: totalPpto>0 ? totalCostos/totalPpto*100 : null,
+    cuadPend: cuadTotal-cuadPagada };
+}
+
+function pctTxt(v){ return (v===null||v===undefined||isNaN(v)) ? '—' : v.toFixed(1)+'%'; }
+
+function InformeFinanciero({ p, data, reload, setError }){
+  const inf = informeData(p, data.draws, data.gastos, data.pagos);
+  const detallePagos = [
+    ...inf.gs.map(g=>({ fecha:g.fecha||'', tipo:g.categoria, quien:g.proveedor||'', concepto:g.descripcion||'', monto:num(g.monto), estatus:'Pagado' })),
+    ...inf.ps.map(x=>({ fecha:x.fecha||'', tipo:'Cuadrilla', quien:x.receptor||'', concepto:x.concepto||'', monto:num(x.monto), estatus:x.estatus }))
+  ].sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+
+  const guardarSupuestos = async (vals)=>{
+    try{ await updateRec('proyectos', p.id, vals); reload(); }
+    catch(e){ setError(String(e.message||e)); }
+  };
+  const addComision = async (vals)=>{
+    try{ await createRec('gastos', { ...vals, categoria:'Comisión', proyectoId:p.id }); reload(); }
+    catch(e){ setError(String(e.message||e)); }
+  };
+  const faseTxt = (v, alt)=> (v===''||v===undefined||v===null) ? alt : money(v);
+
+  return (
+    <div className="informe">
+      <div className="card rep-head">
+        <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12, flexWrap:'wrap'}}>
+          <div>
+            <h2 style={{margin:0}}>Informe Financiero — Job Cost Report</h2>
+            <div className="muted" style={{marginTop:2}}>{p.nombre}{p.direccion && p.direccion!==p.nombre ? ' · '+p.direccion : ''} — {p.cliente||'—'}</div>
+            <div className="small muted">{p.tipoTrabajo||''} · Estatus: {p.estatus} · Inicio: {p.fechaInicio||'—'}</div>
+          </div>
+          <button className="btn gold noprint" onClick={()=>window.print()}>Imprimir informe</button>
+        </div>
+        <table style={{marginTop:12}}>
+          <tbody>
+            <tr><td>Contrato original</td><td className="num"><b>{money(p.montoContrato)}</b></td></tr>
+            <tr><td className="muted">— Parte A</td><td className="num">{faseTxt(p.contratoParteA, <span className="muted">pendiente de tarifa</span>)}</td></tr>
+            <tr><td className="muted">— Parte B</td><td className="num">{faseTxt(p.contratoParteB, <span className="muted">—</span>)}</td></tr>
+            <tr><td>(+) Órdenes de cambio aprobadas</td><td className="num">{money(inf.oc)}</td></tr>
+            <tr className="tot"><td>Contrato revisado</td><td className="num">{money(inf.contratoRev)}</td></tr>
+          </tbody>
+        </table>
+        {p.metodoCobro ? <p className="small" style={{marginTop:10}}><b>Método de cobro: </b>{p.metodoCobro}</p> : null}
+      </div>
+
+      <div className="card noprint">
+        <b>Supuestos del informe</b> <span className="small muted">(fases, órdenes de cambio, retención y presupuesto por categoría — se guardan en el proyecto)</span>
+        <AddForm submitLabel="Guardar supuestos" onSubmit={guardarSupuestos} fields={[
+          {k:'contratoParteA', label:'Contrato Parte A ($)', type:'number', def:p.contratoParteA||''},
+          {k:'contratoParteB', label:'Contrato Parte B ($)', type:'number', def:p.contratoParteB||''},
+          {k:'ordenesCambio', label:'Órdenes de cambio ($)', type:'number', def:p.ordenesCambio||''},
+          {k:'retencionPct', label:'Retención (%)', type:'number', def:p.retencionPct||''},
+          {k:'pptoLabor', label:'Ppto. Labor ($)', type:'number', def:p.pptoLabor||''},
+          {k:'pptoMateriales', label:'Ppto. Materiales ($)', type:'number', def:p.pptoMateriales||''},
+          {k:'pptoRentaEquipo', label:'Ppto. Renta equipo ($)', type:'number', def:p.pptoRentaEquipo||''},
+          {k:'pptoHerramientas', label:'Ppto. Herramientas ($)', type:'number', def:p.pptoHerramientas||''},
+          {k:'pptoCombustible', label:'Ppto. Combustible ($)', type:'number', def:p.pptoCombustible||''},
+          {k:'pptoComision', label:'Ppto. Comisión ($)', type:'number', def:p.pptoComision||''},
+          {k:'pptoOtro', label:'Ppto. Otros ($)', type:'number', def:p.pptoOtro||''},
+        ]} />
+      </div>
+
+      <h3>1 · Facturación y cobros</h3>
+      <div className="stats">
+        <div className="stat"><div className="k">Facturado (draws)</div><div className="v">{money(inf.facturado)}</div></div>
+        <div className="stat"><div className="k">Cobrado</div><div className="v">{money(inf.cobrado)}</div></div>
+        <div className="stat"><div className="k">Retención ({inf.retPct}%)</div><div className="v">{money(inf.retencion)}</div></div>
+        <div className="stat"><div className="k">Facturado por cobrar</div><div className="v">{money(inf.porCobrarFact)}</div></div>
+        <div className="stat"><div className="k">Saldo por cobrar (contrato − cobrado)</div><div className="v">{money(inf.saldoContrato)}</div></div>
+        <div className="stat"><div className="k">% facturado del contrato</div><div className="v">{pctTxt(inf.pctFact)}</div></div>
+      </div>
+
+      <h3>2 · Costos del proyecto (presupuesto vs real)</h3>
+      <table><thead><tr><th>Categoría de costo</th><th className="num">Presupuesto</th><th className="num">Real</th><th className="num">Varianza $</th><th className="num">Varianza %</th></tr></thead>
+        <tbody>
+          {inf.costos.map((c,i)=>{
+            const v = c.ppto - c.real;
+            return (<tr key={i}><td>{c.label}</td>
+              <td className="num">{c.ppto ? money(c.ppto) : <span className="muted">—</span>}</td>
+              <td className="num">{money(c.real)}</td>
+              <td className="num" style={c.ppto?{color:v<0?'var(--warn)':'var(--ok)', fontWeight:700}:{}}>{c.ppto ? money(v) : '—'}</td>
+              <td className="num">{c.ppto ? pctTxt(v/c.ppto*100) : '—'}</td></tr>);
+          })}
+          <tr className="tot"><td>Total costos</td><td className="num">{inf.totalPpto ? money(inf.totalPpto) : '—'}</td>
+            <td className="num">{money(inf.totalCostos)}</td>
+            <td className="num">{inf.totalPpto ? money(inf.totalPpto-inf.totalCostos) : '—'}</td>
+            <td className="num">{inf.totalPpto ? pctTxt((inf.totalPpto-inf.totalCostos)/inf.totalPpto*100) : '—'}</td></tr>
+        </tbody></table>
+      {!inf.totalPpto ? <p className="small muted">Sin presupuesto capturado: llena los montos en “Supuestos del informe” para ver varianzas y % de presupuesto consumido.</p> : null}
+
+      <h3>3 · Resumen y rentabilidad</h3>
+      <div className="stats">
+        <div className="stat"><div className="k">Costos totales a la fecha</div><div className="v">{money(inf.totalCostos)}</div></div>
+        <div className="stat"><div className="k">Utilidad bruta (contrato rev. − costos)</div><div className={'v'+(inf.utilidad<0?' neg':'')}>{money(inf.utilidad)}</div></div>
+        <div className="stat"><div className="k">Margen bruto</div><div className="v">{pctTxt(inf.margen)}</div></div>
+        <div className="stat"><div className="k">% facturado (avance)</div><div className="v">{pctTxt(inf.pctFact)}</div></div>
+        <div className="stat"><div className="k">% presupuesto consumido</div><div className="v">{pctTxt(inf.pctPpto)}</div></div>
+        <div className="stat"><div className="k">Posición de caja (cobrado − pagado)</div><div className={'v'+(inf.caja<0?' neg':'')}>{money(inf.caja)}</div></div>
+      </div>
+      <p className="small muted">Egresos pagados: {money(inf.egresos)} (gastos registrados + cuadrilla pagada).{inf.cuadPend>0 ? ' Cuadrilla pendiente de pago: '+money(inf.cuadPend)+'.' : ''} La utilidad es contra el contrato revisado completo; con el trabajo aún en curso es una foto a la fecha, no el resultado final.</p>
+
+      <h3>4 · Detalle de cobros</h3>
+      {inf.ds.length ? <table><thead><tr><th>Fecha enviado</th><th># Draw</th><th>Invoice</th><th>Descripción</th><th className="num">Facturado</th><th>Estatus</th><th>Fecha pagado</th></tr></thead>
+        <tbody>{inf.ds.map(d=>(
+          <tr key={d.id}><td>{d.fechaEnviado||'—'}</td><td>{d.numeroDraw}</td><td>{d.invoiceNum}</td><td>{d.descripcion}</td>
+            <td className="num">{money(d.monto)}</td>
+            <td><span className={'chip '+(d.estatusPago==='Pagado'?'pag':'pend')}>{d.estatusPago}</span></td>
+            <td>{d.fechaPagado||'—'}</td></tr>
+        ))}<tr className="tot"><td colSpan="4">Total facturado / cobrado</td><td className="num">{money(inf.facturado)}</td><td colSpan="2">Cobrado: {money(inf.cobrado)}</td></tr></tbody></table>
+        : <div className="empty">Sin draws todavía.</div>}
+
+      <h3>4 · Detalle de pagos</h3>
+      {detallePagos.length ? <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Proveedor / receptor</th><th>Concepto</th><th className="num">Monto</th><th>Estatus</th></tr></thead>
+        <tbody>{detallePagos.map((x,i)=>(
+          <tr key={i}><td>{x.fecha||'—'}</td><td>{x.tipo}</td><td>{x.quien||<span className="muted">(sin nombre)</span>}</td><td>{x.concepto}</td>
+            <td className="num">{money(x.monto)}</td><td>{x.estatus}</td></tr>
+        ))}<tr className="tot"><td colSpan="4">Total pagos registrados</td><td className="num">{money(inf.totalCostos)}</td><td></td></tr></tbody></table>
+        : <div className="empty">Sin pagos todavía.</div>}
+
+      <div className="noprint">
+        <h3>Agregar comisión (Damián)</h3>
+        <AddForm submitLabel="Agregar comisión" onSubmit={addComision} fields={[
+          {k:'fecha', label:'Fecha', type:'date', def:today(), req:1},
+          {k:'proveedor', label:'Receptor', def:'Damián'},
+          {k:'descripcion', label:'Descripción', wide:1},
+          {k:'monto', label:'Monto', type:'number', req:1},
+        ]} />
+      </div>
+    </div>
+  );
+}
+
 function AddForm({ fields, onSubmit, submitLabel }){
   const [vals, setVals] = useState({});
   const [busy, setBusy] = useState(false);
@@ -170,6 +358,7 @@ function ProyectoDetalle({ p, data, reload, setError }){
   const gs = gastos.filter(g=>g.proyectoId===p.id);
   const ps = pagos.filter(x=>x.proyectoId===p.id);
   const docs = documentos.filter(d=>d.proyectoId===p.id);
+  const [vista, setVista] = useState('operacion');
 
   const add = (tab) => async (vals)=>{ try{ await createRec(tab, { ...vals, proyectoId: p.id }); reload(); }
                                        catch(e){ setError(String(e.message||e)); } };
@@ -196,6 +385,12 @@ function ProyectoDetalle({ p, data, reload, setError }){
         {p.notas ? <p className="small" style={{marginTop:12, whiteSpace:'pre-wrap'}}><b>Notas: </b>{p.notas}</p> : null}
       </div>
 
+      <div className="vtabs noprint">
+        <button className={'vtab'+(vista==='operacion'?' on':'')} onClick={()=>setVista('operacion')}>Operación</button>
+        <button className={'vtab'+(vista==='informe'?' on':'')} onClick={()=>setVista('informe')}>Informe Financiero</button>
+      </div>
+
+      {vista==='informe' ? <InformeFinanciero p={p} data={data} reload={reload} setError={setError} /> : <>
       <div className="stats">
         <div className="stat"><div className="k">Contrato</div><div className="v">{money(t.contrato)}</div></div>
         <div className="stat"><div className="k">Facturado</div><div className="v">{money(t.facturado)}</div></div>
@@ -269,6 +464,7 @@ function ProyectoDetalle({ p, data, reload, setError }){
         {k:'url', label:'URL (Drive)', wide:1},
         {k:'fecha', label:'Fecha', type:'date', def:today()},
       ]} />
+      </>}
     </div>
   );
 }
