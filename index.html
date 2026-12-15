@@ -159,7 +159,23 @@ es: {
   secCollDetail:'4 · Detalle de cobros', totalInvColl:'Total facturado / cobrado', collectedWord:'Cobrado: ',
   secPayDetail:'4 · Detalle de pagos', thType:'Tipo', thVendorPayee:'Proveedor / receptor', crewWord:'Cuadrilla',
   totalPayments:'Total pagos registrados', noPayments:'Sin pagos todavía.',
-  addCommission:'Agregar comisión (Damián)', addCommissionBtn:'Agregar comisión', fPayeeShort:'Receptor'
+  addCommission:'Agregar comisión (Damián)', addCommissionBtn:'Agregar comisión', fPayeeShort:'Receptor',
+  bullcore:'Bullcore', bcTitle:'Bullcore — compañía socia',
+  bcSub:'Empresa socia de Faz: proyectos de roofing en conjunto con liquidación 50/50. Estos datos viven separados de los proyectos y números de Faz.',
+  bcTabJobs:'Clientes / Jobs', bcTabMants:'Mantenimientos', bcTabLiqs:'Liquidaciones 50/50',
+  bcNoJobs:'Sin clientes de Bullcore todavía.', bcNoMants:'Sin mantenimientos todavía.', bcNoLiqs:'Sin liquidaciones todavía.',
+  bcAddJob:'Agregar cliente', bcAddMant:'Agregar mantenimiento', bcAddLiq:'Agregar liquidación',
+  thId:'ID', thCustomer:'Cliente', thPhone:'Teléfono', thEmail:'Email', thStage:'Etapa', thJobType:'Tipo',
+  thCarrier:'Aseguradora', thClaim:'Claim #', thSettlement:'Settlement', thNextMaint:'Próx. mantenimiento',
+  thJobId:'Job', thMaintType:'Tipo de mantenimiento', thSched:'Programado', thCompleted:'Completado', thNotes:'Notas',
+  thIncome:'Ingresos', thMaterial:'Materiales', thLabor:'Labor', thOtherCosts:'Otros costos',
+  thNetProfit:'Utilidad neta', thBcShare:'Parte Bullcore', thFazShare:'Parte Faz',
+  bcTotIncome:'Ingresos totales', bcTotNet:'Utilidad neta total', bcShareB:'Bullcore (50%)', bcShareF:'Faz (50%)',
+  fLeadSource:'Origen del lead', fRep:'Vendedor', fClosed:'Cerrado', fDeductible:'Deducible',
+  fRecDep:'Depreciación recuperable', fMaterialCost:'Costo materiales', fLaborCost:'Costo labor',
+  fInspection:'Inspección (fecha/hora)', fInstall:'Fecha instalación', fNextMaint:'Próx. mantenimiento',
+  fJobId:'Job ID', fMaintType:'Tipo de mantenimiento', fSchedDate:'Fecha programada', fCompDate:'Fecha completado',
+  fIncome:'Ingresos totales', fOtherCosts:'Otros costos', fNetProfit:'Utilidad neta', fBcShare:'Parte Bullcore', fFazShare:'Parte Faz'
 },
 en: {
   config:'Config', refresh:'↻ Refresh', newProject:'+ New project', training:'📚 Training',
@@ -214,7 +230,23 @@ en: {
   secCollDetail:'4 · Collections detail', totalInvColl:'Total invoiced / collected', collectedWord:'Collected: ',
   secPayDetail:'4 · Payments detail', thType:'Type', thVendorPayee:'Vendor / payee', crewWord:'Crew',
   totalPayments:'Total recorded payments', noPayments:'No payments yet.',
-  addCommission:'Add commission (Damián)', addCommissionBtn:'Add commission', fPayeeShort:'Payee'
+  addCommission:'Add commission (Damián)', addCommissionBtn:'Add commission', fPayeeShort:'Payee',
+  bullcore:'Bullcore', bcTitle:'Bullcore — partner company',
+  bcSub:'Faz partner company: joint roofing projects with 50/50 settlements. This data lives separate from Faz projects and numbers.',
+  bcTabJobs:'Clients / Jobs', bcTabMants:'Maintenance', bcTabLiqs:'Settlements 50/50',
+  bcNoJobs:'No Bullcore clients yet.', bcNoMants:'No maintenance records yet.', bcNoLiqs:'No settlements yet.',
+  bcAddJob:'Add client', bcAddMant:'Add maintenance', bcAddLiq:'Add settlement',
+  thId:'ID', thCustomer:'Client', thPhone:'Phone', thEmail:'Email', thStage:'Stage', thJobType:'Type',
+  thCarrier:'Carrier', thClaim:'Claim #', thSettlement:'Settlement', thNextMaint:'Next maintenance',
+  thJobId:'Job', thMaintType:'Maintenance type', thSched:'Scheduled', thCompleted:'Completed', thNotes:'Notes',
+  thIncome:'Income', thMaterial:'Materials', thLabor:'Labor', thOtherCosts:'Other costs',
+  thNetProfit:'Net profit', thBcShare:'Bullcore share', thFazShare:'Faz share',
+  bcTotIncome:'Total income', bcTotNet:'Total net profit', bcShareB:'Bullcore (50%)', bcShareF:'Faz (50%)',
+  fLeadSource:'Lead source', fRep:'Sales rep', fClosed:'Closed', fDeductible:'Deductible',
+  fRecDep:'Recoverable depreciation', fMaterialCost:'Material cost', fLaborCost:'Labor cost',
+  fInspection:'Inspection (date/time)', fInstall:'Install date', fNextMaint:'Next maintenance',
+  fJobId:'Job ID', fMaintType:'Maintenance type', fSchedDate:'Scheduled date', fCompDate:'Completed date',
+  fIncome:'Total income', fOtherCosts:'Other costs', fNetProfit:'Net profit', fBcShare:'Bullcore share', fFazShare:'Faz share'
 }};
 let LANG = localStorage.getItem('faz_lang') || 'es';
 function tr(k){ return (STR[LANG] && STR[LANG][k]) || STR.es[k] || k; }
@@ -262,6 +294,9 @@ async function api(action, params, isPost, body){
 }
 const listTab = async (tab) => (await api('list', { tab })).rows || [];
 const createRec = (tab, record) => api('create', null, true, { tab, record });
+/* El backend en vivo (v3) escribe con action 'add' y el record bajo la llave 'data'
+   (verificado contra el despliegue; 'create'/'record' devuelve unknown_action). */
+const addRec = (tab, data) => api('add', null, true, { tab, data });
 const updateRec = (tab, id, fields) => api('update', null, true, { tab, id, fields });
 
 /* ============ INVOICE PDF (desde un draw) — MISMO formato FM-00221/FM-00223 ============ */
@@ -674,8 +709,130 @@ function ProyectoDetalle({ p, data, reload, setError }){
   );
 }
 
+/* ============ BULLCORE (compañía socia) — sección y datos 100% separados de Faz:
+   vive en sus propias pestañas (BullcoreJobs / BullcoreMantenimientos /
+   BullcoreLiquidaciones) y NUNCA entra a proyectos, stats ni Informe de Faz. ============ */
+function BullcoreView({ bdata, reloadBullcore, setError }){
+  const [btab, setBtab] = useState('jobs');
+  const jobs = (bdata && bdata.jobs) || [];
+  const mants = (bdata && bdata.mants) || [];
+  const liqs = (bdata && bdata.liqs) || [];
+  const add = (tab) => async (vals)=>{ try{ await addRec(tab, vals); reloadBullcore(); }
+                                       catch(e){ setError(String(e.message||e)); } };
+  const totInc = liqs.reduce((s,l)=>s+num(l.totalIncome),0);
+  const totNet = liqs.reduce((s,l)=>s+num(l.netProfit),0);
+  const totMat = liqs.reduce((s,l)=>s+num(l.materialCost),0);
+  const totLab = liqs.reduce((s,l)=>s+num(l.laborCost),0);
+  const totOth = liqs.reduce((s,l)=>s+num(l.otherCosts),0);
+  const totBcS = liqs.reduce((s,l)=>s+num(l.bullcoreShare),0);
+  const totFzS = liqs.reduce((s,l)=>s+num(l.fazShare),0);
+
+  return (
+    <div>
+      <h2 style={{marginTop:0}}>{tr('bcTitle')}</h2>
+      <p className="muted" style={{marginTop:0}}>{tr('bcSub')}</p>
+      <div className="vtabs noprint">
+        <button className={'vtab'+(btab==='jobs'?' on':'')} onClick={()=>setBtab('jobs')}>{tr('bcTabJobs')}</button>
+        <button className={'vtab'+(btab==='mants'?' on':'')} onClick={()=>setBtab('mants')}>{tr('bcTabMants')}</button>
+        <button className={'vtab'+(btab==='liqs'?' on':'')} onClick={()=>setBtab('liqs')}>{tr('bcTabLiqs')}</button>
+      </div>
+      {!bdata && <div className="spin">{tr('loading')}</div>}
+
+      {bdata && btab==='jobs' && <>
+        {jobs.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thCustomer')}</th><th>{tr('dAddress')}</th><th>{tr('thPhone')}</th><th>{tr('thEmail')}</th><th>{tr('thStage')}</th><th>{tr('thJobType')}</th><th>{tr('thCarrier')}</th><th>{tr('thClaim')}</th><th className="num">{tr('thSettlement')}</th><th>{tr('thNextMaint')}</th></tr></thead>
+          <tbody>{jobs.map(j=>(
+            <tr key={j.id}><td>{j.id}</td><td><b>{j.customerName}</b></td><td>{j.propertyAddress||'—'}</td>
+              <td>{j.phone||'—'}</td><td>{j.email||'—'}</td><td>{j.stage||'—'}</td><td>{j.jobType||'—'}</td>
+              <td>{j.insuranceCarrier||'—'}</td><td>{j.claimNum||'—'}</td>
+              <td className="num">{j.settlement!==''&&j.settlement!==undefined?money(j.settlement):'—'}</td>
+              <td>{j.nextMaintenanceDate||'—'}</td></tr>
+          ))}</tbody></table> : <div className="empty">{tr('bcNoJobs')}</div>}
+        <AddForm submitLabel={tr('bcAddJob')} onSubmit={add('bullcorejobs')} fields={[
+          {k:'customerName', label:tr('thCustomer'), req:1, wide:1},
+          {k:'propertyAddress', label:tr('dAddress'), wide:1},
+          {k:'phone', label:tr('thPhone')},
+          {k:'email', label:tr('thEmail')},
+          {k:'leadSource', label:tr('fLeadSource')},
+          {k:'dateEntered', label:tr('dStart'), type:'date', def:today()},
+          {k:'stage', label:tr('thStage')},
+          {k:'closed', label:tr('fClosed'), type:'select', options:['No','Yes'], def:'No'},
+          {k:'salesRep', label:tr('fRep')},
+          {k:'jobType', label:tr('thJobType')},
+          {k:'insuranceCarrier', label:tr('thCarrier')},
+          {k:'claimNum', label:tr('thClaim')},
+          {k:'settlement', label:tr('thSettlement'), type:'number'},
+          {k:'deductible', label:tr('fDeductible'), type:'number'},
+          {k:'recoverableDepreciation', label:tr('fRecDep'), type:'number'},
+          {k:'materialCost', label:tr('fMaterialCost'), type:'number'},
+          {k:'laborCost', label:tr('fLaborCost'), type:'number'},
+          {k:'inspectionDateTime', label:tr('fInspection')},
+          {k:'installDate', label:tr('fInstall'), type:'date'},
+          {k:'nextMaintenanceDate', label:tr('fNextMaint'), type:'date'},
+          {k:'notes', label:tr('thNotes'), type:'textarea', wide:1},
+        ]} />
+      </>}
+
+      {bdata && btab==='mants' && <>
+        {mants.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thJobId')}</th><th>{tr('thCustomer')}</th><th>{tr('dAddress')}</th><th>{tr('thMaintType')}</th><th>{tr('thSched')}</th><th>{tr('thCompleted')}</th><th>{tr('thStatus')}</th><th>{tr('thNotes')}</th></tr></thead>
+          <tbody>{mants.map(m=>(
+            <tr key={m.id}><td>{m.id}</td><td>{m.jobId||'—'}</td><td><b>{m.customerName}</b></td><td>{m.propertyAddress||'—'}</td>
+              <td>{m.maintenanceType||'—'}</td><td>{m.scheduledDate||'—'}</td><td>{m.completedDate||'—'}</td>
+              <td>{m.status||'—'}</td><td>{m.notes||'—'}</td></tr>
+          ))}</tbody></table> : <div className="empty">{tr('bcNoMants')}</div>}
+        <AddForm submitLabel={tr('bcAddMant')} onSubmit={add('bullcoremantenimientos')} fields={[
+          {k:'jobId', label:tr('fJobId')},
+          {k:'customerName', label:tr('thCustomer'), req:1},
+          {k:'propertyAddress', label:tr('dAddress'), wide:1},
+          {k:'maintenanceType', label:tr('fMaintType')},
+          {k:'scheduledDate', label:tr('fSchedDate'), type:'date'},
+          {k:'completedDate', label:tr('fCompDate'), type:'date'},
+          {k:'status', label:tr('thStatus'), type:'select', options:['Programado','Pendiente','Completado','Cancelado'], def:'Programado'},
+          {k:'notes', label:tr('thNotes'), type:'textarea', wide:1},
+        ]} />
+      </>}
+
+      {bdata && btab==='liqs' && <>
+        <div className="stats">
+          <div className="stat"><div className="k">{tr('bcTotIncome')}</div><div className="v">{money(totInc)}</div></div>
+          <div className="stat"><div className="k">{tr('bcTotNet')}</div><div className="v">{money(totNet)}</div></div>
+          <div className="stat"><div className="k">{tr('bcShareB')}</div><div className="v">{money(totNet/2)}</div></div>
+          <div className="stat"><div className="k">{tr('bcShareF')}</div><div className="v">{money(totNet/2)}</div></div>
+        </div>
+        {liqs.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thJobId')}</th><th>{tr('thCustomer')}</th><th className="num">{tr('thIncome')}</th><th className="num">{tr('thMaterial')}</th><th className="num">{tr('thLabor')}</th><th className="num">{tr('thOtherCosts')}</th><th className="num">{tr('thNetProfit')}</th><th className="num">{tr('thBcShare')}</th><th className="num">{tr('thFazShare')}</th><th>{tr('thStatus')}</th><th>{tr('date')}</th></tr></thead>
+          <tbody>{liqs.map(l=>(
+            <tr key={l.id}><td>{l.id}</td><td>{l.jobId||'—'}</td><td><b>{l.customerName}</b></td>
+              <td className="num">{money(l.totalIncome)}</td><td className="num">{money(l.materialCost)}</td>
+              <td className="num">{money(l.laborCost)}</td><td className="num">{money(l.otherCosts)}</td>
+              <td className="num">{money(l.netProfit)}</td><td className="num">{money(l.bullcoreShare)}</td>
+              <td className="num">{money(l.fazShare)}</td><td>{l.status||'—'}</td><td>{l.date||'—'}</td></tr>
+          ))}
+          <tr className="tot"><td colSpan="3">{tr('totals')}</td>
+            <td className="num">{money(totInc)}</td><td className="num">{money(totMat)}</td>
+            <td className="num">{money(totLab)}</td><td className="num">{money(totOth)}</td>
+            <td className="num">{money(totNet)}</td><td className="num">{money(totBcS)}</td>
+            <td className="num">{money(totFzS)}</td><td></td><td></td></tr></tbody></table>
+          : <div className="empty">{tr('bcNoLiqs')}</div>}
+        <AddForm submitLabel={tr('bcAddLiq')} onSubmit={add('bullcoreliquidaciones')} fields={[
+          {k:'jobId', label:tr('fJobId')},
+          {k:'customerName', label:tr('thCustomer'), req:1},
+          {k:'totalIncome', label:tr('fIncome'), type:'number'},
+          {k:'materialCost', label:tr('fMaterialCost'), type:'number'},
+          {k:'laborCost', label:tr('fLaborCost'), type:'number'},
+          {k:'otherCosts', label:tr('fOtherCosts'), type:'number'},
+          {k:'netProfit', label:tr('fNetProfit'), type:'number'},
+          {k:'bullcoreShare', label:tr('fBcShare'), type:'number'},
+          {k:'fazShare', label:tr('fFazShare'), type:'number'},
+          {k:'status', label:tr('thStatus')},
+          {k:'date', label:tr('fDate'), type:'date', def:today()},
+        ]} />
+      </>}
+    </div>
+  );
+}
+
 function App(){
   const [data, setData] = useState(null);
+  const [bdata, setBdata] = useState(null);
   const [error, setError] = useState('');
   const [sel, setSel] = useState(null);
   const [view, setView] = useState('projects');
@@ -692,7 +849,16 @@ function App(){
       setData({ proyectos, draws, gastos, pagos, documentos }); setError('');
     }catch(e){ setError(String(e.message||e)); }
   };
-  useEffect(()=>{ reload(); },[]);
+  /* Bullcore se carga por separado: sus filas jamás entran a data (proyectos de
+     Faz), así que no pueden contaminar stats, totales ni el Informe Financiero. */
+  const reloadBullcore = async ()=>{
+    try{
+      const [jobs, mants, liqs] = await Promise.all(
+        ['bullcorejobs','bullcoremantenimientos','bullcoreliquidaciones'].map(listTab));
+      setBdata({ jobs, mants, liqs });
+    }catch(e){ setError(String(e.message||e)); }
+  };
+  useEffect(()=>{ reload(); reloadBullcore(); },[]);
 
   const totGen = useMemo(()=>{
     if(!data) return null;
@@ -717,6 +883,7 @@ function App(){
         <div className="logo"><img src="assets/logo-faz-construction.png" alt="Faz Management Construction" /></div>
         <div className="sp"></div>
         <button className="hbtn" onClick={()=>{ setSel(null); setView('training'); }}>{tr('training')}</button>
+        <button className="hbtn" onClick={()=>{ setSel(null); setView('bullcore'); }}>{tr('bullcore')}</button>
         <div className="langtog">
           <button className={'hbtn'+(lang==='es'?' gold':'')} onClick={()=>switchLang('es')}>ES</button>
           <button className={'hbtn'+(lang==='en'?' gold':'')} onClick={()=>switchLang('en')}>EN</button>
@@ -753,7 +920,12 @@ function App(){
             ))}</tbody></table> : <div className="empty">{tr('noTrainingDocs')}</div>}
         </>}
 
-        {data && view!=='training' && !selP && <>
+        {data && view==='bullcore' && <>
+          <button className="back" onClick={()=>setView('projects')}>{tr('backProjects')}</button>
+          <BullcoreView bdata={bdata} reloadBullcore={reloadBullcore} setError={setError} />
+        </>}
+
+        {data && view==='projects' && !selP && <>
           <div className="stats">
             <div className="stat"><div className="k">{tr('stContracts')}</div><div className="v">{money(totGen.contrato)}</div></div>
             <div className="stat"><div className="k">{tr('stInvoiced')}</div><div className="v">{money(totGen.facturado)}</div></div>
@@ -809,7 +981,7 @@ function App(){
           <p className="small muted">{tr('footerNote')}</p>
         </>}
 
-        {data && view!=='training' && selP && <>
+        {data && view==='projects' && selP && <>
           <button className="back" onClick={()=>setSel(null)}>{tr('backAll')}</button>
           <h2>{selP.nombre}</h2>
           <ProyectoDetalle p={selP} data={data} reload={reload} setError={setError} />
