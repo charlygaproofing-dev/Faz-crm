@@ -67,6 +67,12 @@
   .chip.pag{ background:#e3f2e8; color:var(--ok); }
   .chip.venc{ background:#fdecea; color:#8c2b1d; }
   .chip.porv{ background:#fdf3e3; color:#7a5410; }
+  .chip.closed{ background:#ececec; color:#666; }
+  tr.closedrow td{ opacity:.55; }
+  .filterbar{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .filterbar input[type="text"]{ padding:8px 10px; font-size:14px; border:1px solid var(--line);
+    border-radius:8px; background:#fff; color:var(--ink); min-width:230px; }
+  .filterbar label{ font-size:13px; color:var(--muted); font-weight:600; cursor:pointer; }
   .muted{ color:var(--muted); } .small{ font-size:12px; }
   .back{ background:none; border:none; color:var(--brand); font-weight:700; font-size:14px; cursor:pointer; padding:0 0 10px; }
   h2{ font-size:20px; margin:2px 0 4px; } h3{ font-size:15px; margin:22px 0 8px; }
@@ -183,7 +189,14 @@ es: {
   fRecDep:'Depreciación recuperable', fMaterialCost:'Costo materiales', fLaborCost:'Costo labor',
   fInspection:'Inspección (fecha/hora)', fInstall:'Fecha instalación', fNextMaint:'Próx. mantenimiento',
   fJobId:'Job ID', fMaintType:'Tipo de mantenimiento', fSchedDate:'Fecha programada', fCompDate:'Fecha completado',
-  fIncome:'Ingresos totales', fOtherCosts:'Otros costos', fNetProfit:'Utilidad neta', fBcShare:'Parte Bullcore', fFazShare:'Parte Faz'
+  fIncome:'Ingresos totales', fOtherCosts:'Otros costos', fNetProfit:'Utilidad neta', fBcShare:'Parte Bullcore', fFazShare:'Parte Faz',
+  bcSave:'Guardar', bcSearchPh:'Buscar por cliente o dirección…', bcAllStages:'Todas las etapas',
+  bcShowClosed:'Mostrar cerrados', bcClosedTag:'Cerrado', bcBackJobs:'← Clientes / Jobs',
+  bcDateEntered:'Fecha de registro', bcLastUpdated:'Última actualización', bcSaveNotes:'Guardar notas',
+  bcClickHint:'Toca un job para ver su detalle completo, notas, documentos, mantenimientos y liquidaciones.',
+  bcLinkedMants:'Mantenimientos de este job', bcLinkedLiqs:'Liquidaciones de este job',
+  bcNoLinkedMants:'Sin mantenimientos ligados a este job.', bcNoLinkedLiqs:'Sin liquidaciones ligadas a este job.',
+  bcNoResults:'Ningún job coincide con el filtro.'
 },
 en: {
   config:'Config', refresh:'↻ Refresh', newProject:'+ New project', training:'📚 Training',
@@ -254,12 +267,24 @@ en: {
   fRecDep:'Recoverable depreciation', fMaterialCost:'Material cost', fLaborCost:'Labor cost',
   fInspection:'Inspection (date/time)', fInstall:'Install date', fNextMaint:'Next maintenance',
   fJobId:'Job ID', fMaintType:'Maintenance type', fSchedDate:'Scheduled date', fCompDate:'Completed date',
-  fIncome:'Total income', fOtherCosts:'Other costs', fNetProfit:'Net profit', fBcShare:'Bullcore share', fFazShare:'Faz share'
+  fIncome:'Total income', fOtherCosts:'Other costs', fNetProfit:'Net profit', fBcShare:'Bullcore share', fFazShare:'Faz share',
+  bcSave:'Save', bcSearchPh:'Search by client or address…', bcAllStages:'All stages',
+  bcShowClosed:'Show closed', bcClosedTag:'Closed', bcBackJobs:'← Clients / Jobs',
+  bcDateEntered:'Date entered', bcLastUpdated:'Last updated', bcSaveNotes:'Save notes',
+  bcClickHint:'Tap a job to see its full detail, notes, documents, maintenance and settlements.',
+  bcLinkedMants:'Maintenance for this job', bcLinkedLiqs:'Settlements for this job',
+  bcNoLinkedMants:'No maintenance linked to this job.', bcNoLinkedLiqs:'No settlements linked to this job.',
+  bcNoResults:'No jobs match the filter.'
 }};
 let LANG = localStorage.getItem('faz_lang') || 'es';
 function tr(k){ return (STR[LANG] && STR[LANG][k]) || STR.es[k] || k; }
 
 const ESTATUS_PROY = ['Cotizado','En curso','Facturado','Cerrado'];
+/* Etapas tipo Gap Crm para los jobs de Bullcore (valores de datos, no se traducen). */
+const BC_STAGES = ['New Lead','Contract Signed','Inspection Complete','Appraisal','Scheduled for Install','Installed','Final Walkthrough','Closed'];
+function bcIsClosed(j){ const c = String((j&&j.closed)||'').trim().toLowerCase();
+  return c==='yes'||c==='sí'||c==='si'||c==='true'||c==='1'; }
+function bcMoneyOrDash(v){ return (v===''||v===undefined||v===null) ? '—' : money(v); }
 const CATS_GASTO = ['Labor','Materiales','Herramientas','Renta equipo','Combustible','Comisión','Seguro','Otro'];
 
 function num(v){ const n = parseFloat(v); return isNaN(n) ? 0 : n; }
@@ -719,9 +744,139 @@ function ProyectoDetalle({ p, data, reload, setError }){
 
 /* ============ BULLCORE (compañía socia) — sección y datos 100% separados de Faz:
    vive en sus propias pestañas (BullcoreJobs / BullcoreMantenimientos /
-   BullcoreLiquidaciones) y NUNCA entra a proyectos, stats ni Informe de Faz. ============ */
-function BullcoreView({ bdata, reloadBullcore, setError }){
+   BullcoreLiquidaciones) y NUNCA entra a proyectos, stats ni Informe de Faz.
+   Nivel Gap Crm: lista de jobs con pipeline de etapas + flag closed, y detalle
+   por job con campos completos, notas y etapa editables, documentos propios
+   (Documentos con proyectoId = B-###, jamás un P-### de Faz), mantenimientos
+   y liquidaciones ligados por jobId/cliente. ============ */
+function BullcoreJobDetalle({ job, mants, liqs, documentos, reloadBullcore, reloadDocs, setError, onBack }){
+  const [notesTxt, setNotesTxt] = useState(job.notes || '');
+  const [stageSel, setStageSel] = useState(job.stage || 'New Lead');
+  const [closedSel, setClosedSel] = useState(bcIsClosed(job) ? 'Yes' : (job.closed || 'No'));
+  const [busy, setBusy] = useState(false);
+  const sameClient = (name)=> !!(name && job.customerName &&
+    String(name).trim().toLowerCase()===String(job.customerName).trim().toLowerCase());
+  const docs = (documentos||[]).filter(d=>d.proyectoId===job.id);
+  const jm = (mants||[]).filter(m=>m.jobId===job.id || sameClient(m.customerName));
+  const jl = (liqs||[]).filter(l=>l.jobId===job.id || sameClient(l.customerName));
+  const lInc = jl.reduce((s,l)=>s+num(l.totalIncome),0);
+  const lNet = jl.reduce((s,l)=>s+num(l.netProfit),0);
+  const lBcS = jl.reduce((s,l)=>s+num(l.bullcoreShare),0);
+  const lFzS = jl.reduce((s,l)=>s+num(l.fazShare),0);
+  const stageOptions = [...new Set([...BC_STAGES, job.stage].filter(Boolean))];
+
+  const upd = async (fields)=>{ setBusy(true);
+    try{ await updateRec('bullcorejobs', job.id, { ...fields, lastUpdated: today() }); reloadBullcore(); }
+    catch(e){ setError(String(e.message||e)); } finally{ setBusy(false); } };
+  const addDoc = async (vals)=>{ try{ await addRec('documentos', { ...vals, proyectoId: job.id }); reloadDocs(); }
+    catch(e){ setError(String(e.message||e)); } };
+  const addMant = async (vals)=>{ try{ await addRec('bullcoremantenimientos',
+      { ...vals, jobId: job.id, customerName: job.customerName, propertyAddress: job.propertyAddress }); reloadBullcore(); }
+    catch(e){ setError(String(e.message||e)); } };
+
+  return (
+    <div>
+      <button className="back" onClick={onBack}>{tr('bcBackJobs')}</button>
+      <h2 style={{marginTop:0}}>{job.customerName} <span className="muted small">{job.id}</span></h2>
+      <div className="card">
+        <div className="grid">
+          <div><b>{tr('thId')}</b>{job.id}</div>
+          <div><b>{tr('thCustomer')}</b>{job.customerName||'—'}</div>
+          <div><b>{tr('dAddress')}</b>{job.propertyAddress||'—'}</div>
+          <div><b>{tr('thPhone')}</b>{job.phone||'—'}</div>
+          <div><b>{tr('thEmail')}</b>{job.email||'—'}</div>
+          <div><b>{tr('fLeadSource')}</b>{job.leadSource||'—'}</div>
+          <div><b>{tr('bcDateEntered')}</b>{job.dateEntered||'—'}</div>
+          <div><b>{tr('thStage')}</b><span className="chip">{job.stage||'—'}</span>{bcIsClosed(job) ? <> <span className="chip closed">{tr('bcClosedTag')}</span></> : null}</div>
+          <div><b>{tr('fClosed')}</b>{job.closed||'—'}</div>
+          <div><b>{tr('fRep')}</b>{job.salesRep||'—'}</div>
+          <div><b>{tr('thJobType')}</b>{job.jobType||'—'}</div>
+          <div><b>{tr('thCarrier')}</b>{job.insuranceCarrier||'—'}</div>
+          <div><b>{tr('thClaim')}</b>{job.claimNum||'—'}</div>
+          <div><b>{tr('thSettlement')}</b>{bcMoneyOrDash(job.settlement)}</div>
+          <div><b>{tr('fDeductible')}</b>{bcMoneyOrDash(job.deductible)}</div>
+          <div><b>{tr('fRecDep')}</b>{bcMoneyOrDash(job.recoverableDepreciation)}</div>
+          <div><b>{tr('fMaterialCost')}</b>{bcMoneyOrDash(job.materialCost)}</div>
+          <div><b>{tr('fLaborCost')}</b>{bcMoneyOrDash(job.laborCost)}</div>
+          <div><b>{tr('fInspection')}</b>{job.inspectionDateTime||'—'}</div>
+          <div><b>{tr('fInstall')}</b>{job.installDate||'—'}</div>
+          <div><b>{tr('fNextMaint')}</b>{job.nextMaintenanceDate||'—'}</div>
+          <div><b>{tr('bcLastUpdated')}</b>{job.lastUpdated||'—'}</div>
+        </div>
+      </div>
+
+      <form className="add" onSubmit={e=>{ e.preventDefault(); upd({ stage: stageSel, closed: closedSel }); }}>
+        <div className="row">
+          <div className="f"><label>{tr('thStage')}</label>
+            <select value={stageSel} onChange={e=>setStageSel(e.target.value)}>
+              {stageOptions.map(s=><option key={s} value={s}>{s}</option>)}
+            </select></div>
+          <div className="f"><label>{tr('fClosed')}</label>
+            <select value={closedSel} onChange={e=>setClosedSel(e.target.value)}>
+              <option value="No">No</option><option value="Yes">Yes</option>
+            </select></div>
+        </div>
+        <button className="btn" disabled={busy}>{busy?tr('saving'):tr('bcSave')}</button>
+      </form>
+
+      <h3>{tr('thNotes')}</h3>
+      <form className="add" onSubmit={e=>{ e.preventDefault(); upd({ notes: notesTxt }); }}>
+        <div className="row"><div className="f" style={{flex:'1 1 100%'}}>
+          <textarea value={notesTxt} onChange={e=>setNotesTxt(e.target.value)} rows="4" />
+        </div></div>
+        <button className="btn" disabled={busy}>{busy?tr('saving'):tr('bcSaveNotes')}</button>
+      </form>
+
+      <h3>{tr('secDocs')}</h3>
+      {docs.length ? <table><thead><tr><th>{tr('doc')}</th><th>{tr('date')}</th><th>{tr('link')}</th></tr></thead>
+        <tbody>{docs.map(d=>(
+          <tr key={d.id}><td>{d.label}</td><td>{d.fecha||'—'}</td>
+            <td>{d.url ? <a href={d.url} target="_blank" rel="noreferrer">{tr('open')}</a> : '—'}</td></tr>
+        ))}</tbody></table> : <div className="empty">{tr('noDocs')}</div>}
+      <AddForm submitLabel={tr('addDoc')} onSubmit={addDoc} fields={[
+        {k:'label', label:tr('fDocName'), req:1, wide:1},
+        {k:'url', label:tr('fDocUrl'), wide:1},
+        {k:'fecha', label:tr('fDate'), type:'date', def:today()},
+      ]} />
+
+      <h3>{tr('bcLinkedMants')}</h3>
+      {jm.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thMaintType')}</th><th>{tr('thSched')}</th><th>{tr('thCompleted')}</th><th>{tr('thStatus')}</th><th>{tr('thNotes')}</th></tr></thead>
+        <tbody>{jm.map(m=>(
+          <tr key={m.id}><td>{m.id}</td><td>{m.maintenanceType||'—'}</td><td>{m.scheduledDate||'—'}</td>
+            <td>{m.completedDate||'—'}</td><td>{m.status||'—'}</td><td>{m.notes||'—'}</td></tr>
+        ))}</tbody></table> : <div className="empty">{tr('bcNoLinkedMants')}</div>}
+      <AddForm submitLabel={tr('bcAddMant')} onSubmit={addMant} fields={[
+        {k:'maintenanceType', label:tr('fMaintType')},
+        {k:'scheduledDate', label:tr('fSchedDate'), type:'date'},
+        {k:'completedDate', label:tr('fCompDate'), type:'date'},
+        {k:'status', label:tr('thStatus'), type:'select', options:['Programado','Pendiente','Completado','Cancelado'], def:'Programado'},
+        {k:'notes', label:tr('thNotes'), type:'textarea', wide:1},
+      ]} />
+
+      <h3>{tr('bcLinkedLiqs')}</h3>
+      {jl.length ? <table><thead><tr><th>{tr('thId')}</th><th className="num">{tr('thIncome')}</th><th className="num">{tr('thMaterial')}</th><th className="num">{tr('thLabor')}</th><th className="num">{tr('thOtherCosts')}</th><th className="num">{tr('thNetProfit')}</th><th className="num">{tr('thBcShare')}</th><th className="num">{tr('thFazShare')}</th><th>{tr('thStatus')}</th><th>{tr('date')}</th></tr></thead>
+        <tbody>{jl.map(l=>(
+          <tr key={l.id}><td>{l.id}</td>
+            <td className="num">{money(l.totalIncome)}</td><td className="num">{money(l.materialCost)}</td>
+            <td className="num">{money(l.laborCost)}</td><td className="num">{money(l.otherCosts)}</td>
+            <td className="num">{money(l.netProfit)}</td><td className="num">{money(l.bullcoreShare)}</td>
+            <td className="num">{money(l.fazShare)}</td><td>{l.status||'—'}</td><td>{l.date||'—'}</td></tr>
+        ))}
+        <tr className="tot"><td>{tr('totals')}</td>
+          <td className="num">{money(lInc)}</td><td></td><td></td><td></td>
+          <td className="num">{money(lNet)}</td><td className="num">{money(lBcS)}</td>
+          <td className="num">{money(lFzS)}</td><td></td><td></td></tr></tbody></table>
+        : <div className="empty">{tr('bcNoLinkedLiqs')}</div>}
+    </div>
+  );
+}
+
+function BullcoreView({ bdata, reloadBullcore, setError, documentos, reloadDocs }){
   const [btab, setBtab] = useState('jobs');
+  const [selJobId, setSelJobId] = useState(null);
+  const [stageFilter, setStageFilter] = useState('ALL');
+  const [showClosed, setShowClosed] = useState(false);
+  const [search, setSearch] = useState('');
   const jobs = (bdata && bdata.jobs) || [];
   const mants = (bdata && bdata.mants) || [];
   const liqs = (bdata && bdata.liqs) || [];
@@ -735,6 +890,19 @@ function BullcoreView({ bdata, reloadBullcore, setError }){
   const totBcS = liqs.reduce((s,l)=>s+num(l.bullcoreShare),0);
   const totFzS = liqs.reduce((s,l)=>s+num(l.fazShare),0);
 
+  const selJob = selJobId ? (jobs.find(j=>j.id===selJobId) || null) : null;
+  const stagesPresent = [...new Set(jobs.map(j=>j.stage||''))];
+  const q = search.trim().toLowerCase();
+  const jobsFiltered = jobs.filter(j=>{
+    if(!showClosed && bcIsClosed(j)) return false;
+    if(stageFilter!=='ALL' && (j.stage||'')!==stageFilter) return false;
+    if(q && !(String(j.customerName||'').toLowerCase().includes(q) ||
+              String(j.propertyAddress||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const addJob = async (vals)=> add('bullcorejobs')(
+    { stage:'New Lead', closed:'No', dateEntered: today(), ...vals });
+
   return (
     <div>
       <h2 style={{marginTop:0}}>{tr('bcTitle')}</h2>
@@ -746,39 +914,46 @@ function BullcoreView({ bdata, reloadBullcore, setError }){
       </div>
       {!bdata && <div className="spin">{tr('loading')}</div>}
 
-      {bdata && btab==='jobs' && <>
-        {jobs.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thCustomer')}</th><th>{tr('dAddress')}</th><th>{tr('thPhone')}</th><th>{tr('thEmail')}</th><th>{tr('thStage')}</th><th>{tr('thJobType')}</th><th>{tr('thCarrier')}</th><th>{tr('thClaim')}</th><th className="num">{tr('thSettlement')}</th><th>{tr('thNextMaint')}</th></tr></thead>
-          <tbody>{jobs.map(j=>(
-            <tr key={j.id}><td>{j.id}</td><td><b>{j.customerName}</b></td><td>{j.propertyAddress||'—'}</td>
-              <td>{j.phone||'—'}</td><td>{j.email||'—'}</td><td>{j.stage||'—'}</td><td>{j.jobType||'—'}</td>
+      {bdata && btab==='jobs' && (selJob ? (
+        <BullcoreJobDetalle key={selJob.id} job={selJob} mants={mants} liqs={liqs}
+          documentos={documentos} reloadBullcore={reloadBullcore} reloadDocs={reloadDocs}
+          setError={setError} onBack={()=>setSelJobId(null)} />
+      ) : <>
+        <div className="filterbar">
+          <input type="text" placeholder={tr('bcSearchPh')} value={search} onChange={e=>setSearch(e.target.value)} />
+          <label><input type="checkbox" checked={showClosed} onChange={e=>setShowClosed(e.target.checked)} /> {tr('bcShowClosed')}</label>
+        </div>
+        <div className="vtabs">
+          <button className={'vtab'+(stageFilter==='ALL'?' on':'')} onClick={()=>setStageFilter('ALL')}>{tr('bcAllStages')}</button>
+          {stagesPresent.map(s=>(
+            <button key={s||'__none'} className={'vtab'+(stageFilter===s?' on':'')} onClick={()=>setStageFilter(s)}>{s||'—'}</button>
+          ))}
+        </div>
+        {jobsFiltered.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thCustomer')}</th><th>{tr('dAddress')}</th><th>{tr('thPhone')}</th><th>{tr('fRep')}</th><th>{tr('thCarrier')}</th><th>{tr('thClaim')}</th><th>{tr('thStage')}</th><th className="num">{tr('thSettlement')}</th><th>{tr('thNextMaint')}</th></tr></thead>
+          <tbody>{jobsFiltered.map(j=>(
+            <tr key={j.id} className={'click'+(bcIsClosed(j)?' closedrow':'')} onClick={()=>setSelJobId(j.id)}>
+              <td>{j.id}</td><td><b>{j.customerName}</b></td><td>{j.propertyAddress||'—'}</td>
+              <td>{j.phone||'—'}</td><td>{j.salesRep||'—'}</td>
               <td>{j.insuranceCarrier||'—'}</td><td>{j.claimNum||'—'}</td>
-              <td className="num">{j.settlement!==''&&j.settlement!==undefined?money(j.settlement):'—'}</td>
+              <td><span className="chip">{j.stage||'—'}</span>{bcIsClosed(j) ? <> <span className="chip closed">{tr('bcClosedTag')}</span></> : null}</td>
+              <td className="num">{bcMoneyOrDash(j.settlement)}</td>
               <td>{j.nextMaintenanceDate||'—'}</td></tr>
-          ))}</tbody></table> : <div className="empty">{tr('bcNoJobs')}</div>}
-        <AddForm submitLabel={tr('bcAddJob')} onSubmit={add('bullcorejobs')} fields={[
+          ))}</tbody></table> : <div className="empty">{jobs.length?tr('bcNoResults'):tr('bcNoJobs')}</div>}
+        <p className="small muted">{tr('bcClickHint')}</p>
+        <AddForm submitLabel={tr('bcAddJob')} onSubmit={addJob} fields={[
           {k:'customerName', label:tr('thCustomer'), req:1, wide:1},
           {k:'propertyAddress', label:tr('dAddress'), wide:1},
           {k:'phone', label:tr('thPhone')},
           {k:'email', label:tr('thEmail')},
-          {k:'leadSource', label:tr('fLeadSource')},
-          {k:'dateEntered', label:tr('dStart'), type:'date', def:today()},
-          {k:'stage', label:tr('thStage')},
-          {k:'closed', label:tr('fClosed'), type:'select', options:['No','Yes'], def:'No'},
           {k:'salesRep', label:tr('fRep')},
-          {k:'jobType', label:tr('thJobType')},
           {k:'insuranceCarrier', label:tr('thCarrier')},
           {k:'claimNum', label:tr('thClaim')},
-          {k:'settlement', label:tr('thSettlement'), type:'number'},
-          {k:'deductible', label:tr('fDeductible'), type:'number'},
-          {k:'recoverableDepreciation', label:tr('fRecDep'), type:'number'},
-          {k:'materialCost', label:tr('fMaterialCost'), type:'number'},
-          {k:'laborCost', label:tr('fLaborCost'), type:'number'},
-          {k:'inspectionDateTime', label:tr('fInspection')},
-          {k:'installDate', label:tr('fInstall'), type:'date'},
-          {k:'nextMaintenanceDate', label:tr('fNextMaint'), type:'date'},
+          {k:'stage', label:tr('thStage'), type:'select', options:BC_STAGES, def:'New Lead'},
+          {k:'closed', label:tr('fClosed'), type:'select', options:['No','Yes'], def:'No'},
+          {k:'dateEntered', label:tr('bcDateEntered'), type:'date', def:today()},
           {k:'notes', label:tr('thNotes'), type:'textarea', wide:1},
         ]} />
-      </>}
+      </>)}
 
       {bdata && btab==='mants' && <>
         {mants.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thJobId')}</th><th>{tr('thCustomer')}</th><th>{tr('dAddress')}</th><th>{tr('thMaintType')}</th><th>{tr('thSched')}</th><th>{tr('thCompleted')}</th><th>{tr('thStatus')}</th><th>{tr('thNotes')}</th></tr></thead>
@@ -930,7 +1105,8 @@ function App(){
 
         {data && view==='bullcore' && <>
           <button className="back" onClick={()=>setView('projects')}>{tr('backProjects')}</button>
-          <BullcoreView bdata={bdata} reloadBullcore={reloadBullcore} setError={setError} />
+          <BullcoreView bdata={bdata} reloadBullcore={reloadBullcore} setError={setError}
+            documentos={data.documentos} reloadDocs={reload} />
         </>}
 
         {data && view==='projects' && !selP && <>
