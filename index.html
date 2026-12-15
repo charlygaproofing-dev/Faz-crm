@@ -20,13 +20,21 @@
     header{ padding:10px 12px; gap:8px; }
     header .logo{ padding:4px 8px; }
     header .logo img{ height:32px; }
+    header .bcbtn{ padding:4px 8px; }
+    header .bcbtn img{ height:32px; }
     .hbtn{ padding:6px 9px; font-size:12px; }
     .langtog .hbtn{ padding:6px 8px; }
   }
   header h1{ font-size:19px; margin:0; font-weight:700; letter-spacing:.3px; }
   header .sub{ font-size:12px; opacity:.75; }
-  header .logo{ background:#fff; border-radius:10px; padding:5px 12px; display:flex; align-items:center; flex:none; }
+  header .logo{ background:#fff; border-radius:10px; padding:5px 12px; display:flex; align-items:center; flex:none;
+                cursor:pointer; transition:box-shadow .15s ease; }
+  header .logo:hover{ box-shadow:0 0 0 3px rgba(255,255,255,.45); }
   header .logo img{ height:44px; width:auto; display:block; }
+  header .bcbtn{ background:#fff; border:none; border-radius:10px; padding:5px 12px; display:flex; align-items:center;
+                 flex:none; cursor:pointer; transition:box-shadow .15s ease; }
+  header .bcbtn:hover{ box-shadow:0 0 0 3px rgba(255,255,255,.45); }
+  header .bcbtn img{ height:44px; width:auto; display:block; }
   header .sp{ flex:1; }
   .hbtn{ background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.35);
          padding:7px 13px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
@@ -880,10 +888,10 @@ function App(){
   return (
     <div>
       <header>
-        <div className="logo"><img src="assets/logo-faz-construction.png" alt="Faz Management Construction" /></div>
+        <div className="logo" role="button" title={tr('backProjects')} onClick={()=>{ setSel(null); setView('projects'); }}><img src="assets/logo-faz-construction.png" alt="Faz Management Construction" /></div>
         <div className="sp"></div>
         <button className="hbtn" onClick={()=>{ setSel(null); setView('training'); }}>{tr('training')}</button>
-        <button className="hbtn" onClick={()=>{ setSel(null); setView('bullcore'); }}>{tr('bullcore')}</button>
+        <button className="bcbtn" onClick={()=>{ setSel(null); setView('bullcore'); }} title={tr('bullcore')} aria-label={tr('bullcore')}><img src="assets/logo-bullcore.png" alt="Bullcore" /></button>
         <div className="langtog">
           <button className={'hbtn'+(lang==='es'?' gold':'')} onClick={()=>switchLang('es')}>ES</button>
           <button className={'hbtn'+(lang==='en'?' gold':'')} onClick={()=>switchLang('en')}>EN</button>
