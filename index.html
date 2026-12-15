@@ -24,6 +24,8 @@
          padding:7px 13px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
   .hbtn:hover{ background:rgba(255,255,255,.22); }
   .hbtn.gold{ background:var(--gold); border-color:var(--gold); color:#1c1c1c; }
+  .langtog{ display:flex; gap:4px; }
+  .langtog .hbtn{ padding:7px 11px; }
   main{ max-width:1080px; margin:0 auto; padding:18px 16px 60px; }
   .banner{ background:#fdf3e3; border:1px solid #ecc987; color:#7a5410; border-radius:10px;
            padding:12px 14px; font-size:13.5px; margin-bottom:14px; }
@@ -94,6 +96,121 @@ const CFG = {
   token: localStorage.getItem('faz_api_token') || 'a46vjmdBU7Qg8IbYm7fIyPn2JE9a06XlsbeAbOFSjW3GFYPl'
 };
 
+/* ============ I18N (ES/EN) — solo textos de interfaz; los valores de datos NO se traducen ============ */
+const STR = {
+es: {
+  config:'Config', refresh:'↻ Actualizar', newProject:'+ Nuevo proyecto', training:'📚 Capacitación',
+  trainingTitle:'Capacitación', trainingSub:'Material de entrenamiento del equipo de ventas — Faz Management Construction',
+  doc:'Documento', date:'Fecha', link:'Link', open:'Abrir', backProjects:'← Proyectos',
+  noTrainingDocs:'Sin documentos de capacitación todavía.',
+  cfgTitle:'Configuración del backend', cfgUrl:'URL del backend (Apps Script)', cfgToken:'Token', cfgSave:'Guardar y recargar',
+  bannerNoCfg:'⚠️ El backend aún no está conectado: falta desplegar el Apps Script y pegar su URL en ',
+  bannerNoCfg2:'. La hoja “Faz Crm” ya existe con los proyectos cargados.',
+  loading:'Cargando…', saving:'Guardando…', add:'Agregar',
+  stContracts:'Contratos (pipeline)', stInvoiced:'Facturado', stCollected:'Cobrado', stExpCrew:'Gastos + cuadrilla', stMargin:'Margen',
+  thProject:'Proyecto', thClient:'Cliente', thStatus:'Estatus', thDelivery:'Entrega', thContract:'Contrato',
+  thInvoiced:'Facturado', thCollected:'Cobrado', thReceivable:'Por cobrar', thExpenses:'Gastos', thCrew:'Cuadrilla', thMargin:'Margen',
+  totals:'Totales', footerNote:'Margen = facturado − gastos − pagos a cuadrilla. Toca un proyecto para ver draws, gastos, pagos y documentos.',
+  newProjectTitle:'Nuevo proyecto', createProject:'Crear proyecto',
+  fProjectName:'Nombre del proyecto', fClient:'Cliente / builder', fAddress:'Dirección', fWorkType:'Tipo de trabajo',
+  fBilling:'Método de cobro', fContractAmt:'Monto del contrato', fStatus:'Estatus', fStart:'Fecha de inicio',
+  fCommit:'Fecha compromiso de entrega', fNotes:'Notas',
+  backAll:'← Todos los proyectos', dProject:'Proyecto', dClient:'Cliente', dAddress:'Dirección', dWorkType:'Tipo de trabajo',
+  dBilling:'Método de cobro', dStatus:'Estatus', dStart:'Fecha de inicio', dCommit:'Fecha compromiso de entrega', dNotes:'Notas: ',
+  tabOps:'Operación', tabReport:'Informe Financiero',
+  kContract:'Contrato', kInvoiced:'Facturado', kCollected:'Cobrado', kReceivable:'Por cobrar', kExpenses:'Gastos', kCrew:'Cuadrilla', kMargin:'Margen',
+  secDraws:'Draws / Invoices', thDesc:'Descripción', thAmount:'Monto', thSent:'Enviado', thPaid:'Pagado',
+  markPaid:'Marcar pagado', markPending:'Marcar pendiente', noDraws:'Sin draws todavía.', addDraw:'Agregar draw',
+  fDrawNum:'# Draw', fInvoice:'Invoice (FM-#####)', fDesc:'Descripción', fAmount:'Monto', fDateSent:'Fecha enviado', fDatePaid:'Fecha pagado',
+  secExpenses:'Gastos del proyecto', thCategory:'Categoría', thVendor:'Proveedor', thReceipt:'Recibo', view:'Ver',
+  totalExpenses:'Total gastos', noExpenses:'Sin gastos todavía.', addExpense:'Agregar gasto',
+  fDate:'Fecha', fCategory:'Categoría', fVendor:'Proveedor', fReceiptUrl:'URL del recibo (Drive)',
+  secCrew:'Pagos a cuadrilla', thPayee:'Receptor', thConcept:'Concepto', noName:'(sin nombre)', totalCrew:'Total cuadrilla',
+  noCrew:'Sin pagos a cuadrilla todavía.', addCrew:'Agregar pago a cuadrilla', fPayee:'Receptor (nombre)', fConcept:'Concepto',
+  secDocs:'Documentos', noDocs:'Sin documentos todavía.', addDoc:'Agregar documento', fDocName:'Nombre / tipo', fDocUrl:'URL (Drive)',
+  overdue:'VENCIDO', dueSoon:'Por vencer', payDatePrompt:'Fecha de pago (YYYY-MM-DD):',
+  repTitle:'Informe Financiero — Job Cost Report', printReport:'Imprimir informe', statusWord:'Estatus', startWord:'Inicio',
+  origContract:'Contrato original', partA:'— Parte A', partB:'— Parte B', ratePending:'pendiente de tarifa',
+  changeOrders:'(+) Órdenes de cambio aprobadas', revisedContract:'Contrato revisado', billingMethod:'Método de cobro: ',
+  assumptions:'Supuestos del informe', assumptionsNote:'(fases, órdenes de cambio, retención y presupuesto por categoría — se guardan en el proyecto)',
+  saveAssumptions:'Guardar supuestos',
+  fPartA:'Contrato Parte A ($)', fPartB:'Contrato Parte B ($)', fChangeOrders:'Órdenes de cambio ($)', fRetention:'Retención (%)',
+  fBdLabor:'Ppto. Labor ($)', fBdMaterials:'Ppto. Materiales ($)', fBdRental:'Ppto. Renta equipo ($)', fBdTools:'Ppto. Herramientas ($)',
+  fBdFuel:'Ppto. Combustible ($)', fBdCommission:'Ppto. Comisión ($)', fBdOther:'Ppto. Otros ($)',
+  catLaborCrew:'Labor — pagos a cuadrilla', catMaterials:'Materiales', catRental:'Renta de equipo', catTools:'Herramientas',
+  catFuel:'Combustible', catCommission:'Comisión (Damián)', catOther:'Otros gastos',
+  secBilling:'1 · Facturación y cobros', kInvDraws:'Facturado (draws)', kRetention:'Retención', kInvReceivable:'Facturado por cobrar',
+  kBalanceReceivable:'Saldo por cobrar (contrato − cobrado)', kPctInvoiced:'% facturado del contrato',
+  secCosts:'2 · Costos del proyecto (presupuesto vs real)', thCostCat:'Categoría de costo', thBudget:'Presupuesto', thActual:'Real',
+  thVarAmt:'Varianza $', thVarPct:'Varianza %', totalCosts:'Total costos',
+  noBudgetNote:'Sin presupuesto capturado: llena los montos en “Supuestos del informe” para ver varianzas y % de presupuesto consumido.',
+  secSummary:'3 · Resumen y rentabilidad', kTotalCosts:'Costos totales a la fecha', kGrossProfit:'Utilidad bruta (contrato rev. − costos)',
+  kGrossMargin:'Margen bruto', kPctProgress:'% facturado (avance)', kPctBudget:'% presupuesto consumido', kCash:'Posición de caja (cobrado − pagado)',
+  paidOut:'Egresos pagados: ', paidOutNote:'(gastos registrados + cuadrilla pagada).', crewPending:' Cuadrilla pendiente de pago: ',
+  profitNote:' La utilidad es contra el contrato revisado completo; con el trabajo aún en curso es una foto a la fecha, no el resultado final.',
+  secCollDetail:'4 · Detalle de cobros', totalInvColl:'Total facturado / cobrado', collectedWord:'Cobrado: ',
+  secPayDetail:'4 · Detalle de pagos', thType:'Tipo', thVendorPayee:'Proveedor / receptor', crewWord:'Cuadrilla',
+  totalPayments:'Total pagos registrados', noPayments:'Sin pagos todavía.',
+  addCommission:'Agregar comisión (Damián)', addCommissionBtn:'Agregar comisión', fPayeeShort:'Receptor'
+},
+en: {
+  config:'Config', refresh:'↻ Refresh', newProject:'+ New project', training:'📚 Training',
+  trainingTitle:'Training', trainingSub:'Sales team training material — Faz Management Construction',
+  doc:'Document', date:'Date', link:'Link', open:'Open', backProjects:'← Projects',
+  noTrainingDocs:'No training documents yet.',
+  cfgTitle:'Backend configuration', cfgUrl:'Backend URL (Apps Script)', cfgToken:'Token', cfgSave:'Save & reload',
+  bannerNoCfg:'⚠️ The backend is not connected yet: deploy the Apps Script and paste its URL in ',
+  bannerNoCfg2:'. The “Faz Crm” sheet already exists with the projects loaded.',
+  loading:'Loading…', saving:'Saving…', add:'Add',
+  stContracts:'Contracts (pipeline)', stInvoiced:'Invoiced', stCollected:'Collected', stExpCrew:'Expenses + crew', stMargin:'Margin',
+  thProject:'Project', thClient:'Client', thStatus:'Status', thDelivery:'Delivery', thContract:'Contract',
+  thInvoiced:'Invoiced', thCollected:'Collected', thReceivable:'Receivable', thExpenses:'Expenses', thCrew:'Crew', thMargin:'Margin',
+  totals:'Totals', footerNote:'Margin = invoiced − expenses − crew payments. Tap a project to see draws, expenses, payments and documents.',
+  newProjectTitle:'New project', createProject:'Create project',
+  fProjectName:'Project name', fClient:'Client / builder', fAddress:'Address', fWorkType:'Type of work',
+  fBilling:'Billing method', fContractAmt:'Contract amount', fStatus:'Status', fStart:'Start date',
+  fCommit:'Delivery commitment date', fNotes:'Notes',
+  backAll:'← All projects', dProject:'Project', dClient:'Client', dAddress:'Address', dWorkType:'Type of work',
+  dBilling:'Billing method', dStatus:'Status', dStart:'Start date', dCommit:'Delivery commitment date', dNotes:'Notes: ',
+  tabOps:'Operations', tabReport:'Financial Report',
+  kContract:'Contract', kInvoiced:'Invoiced', kCollected:'Collected', kReceivable:'Receivable', kExpenses:'Expenses', kCrew:'Crew', kMargin:'Margin',
+  secDraws:'Draws / Invoices', thDesc:'Description', thAmount:'Amount', thSent:'Sent', thPaid:'Paid',
+  markPaid:'Mark paid', markPending:'Mark pending', noDraws:'No draws yet.', addDraw:'Add draw',
+  fDrawNum:'# Draw', fInvoice:'Invoice (FM-#####)', fDesc:'Description', fAmount:'Amount', fDateSent:'Date sent', fDatePaid:'Date paid',
+  secExpenses:'Project expenses', thCategory:'Category', thVendor:'Vendor', thReceipt:'Receipt', view:'View',
+  totalExpenses:'Total expenses', noExpenses:'No expenses yet.', addExpense:'Add expense',
+  fDate:'Date', fCategory:'Category', fVendor:'Vendor', fReceiptUrl:'Receipt URL (Drive)',
+  secCrew:'Crew payments', thPayee:'Payee', thConcept:'Concept', noName:'(no name)', totalCrew:'Total crew',
+  noCrew:'No crew payments yet.', addCrew:'Add crew payment', fPayee:'Payee (name)', fConcept:'Concept',
+  secDocs:'Documents', noDocs:'No documents yet.', addDoc:'Add document', fDocName:'Name / type', fDocUrl:'URL (Drive)',
+  overdue:'OVERDUE', dueSoon:'Due soon', payDatePrompt:'Payment date (YYYY-MM-DD):',
+  repTitle:'Financial Report — Job Cost Report', printReport:'Print report', statusWord:'Status', startWord:'Start',
+  origContract:'Original contract', partA:'— Part A', partB:'— Part B', ratePending:'rate pending',
+  changeOrders:'(+) Approved change orders', revisedContract:'Revised contract', billingMethod:'Billing method: ',
+  assumptions:'Report assumptions', assumptionsNote:'(phases, change orders, retention and budget by category — saved on the project)',
+  saveAssumptions:'Save assumptions',
+  fPartA:'Contract Part A ($)', fPartB:'Contract Part B ($)', fChangeOrders:'Change orders ($)', fRetention:'Retention (%)',
+  fBdLabor:'Budget Labor ($)', fBdMaterials:'Budget Materials ($)', fBdRental:'Budget Equipment rental ($)', fBdTools:'Budget Tools ($)',
+  fBdFuel:'Budget Fuel ($)', fBdCommission:'Budget Commission ($)', fBdOther:'Budget Other ($)',
+  catLaborCrew:'Labor — crew payments', catMaterials:'Materials', catRental:'Equipment rental', catTools:'Tools',
+  catFuel:'Fuel', catCommission:'Commission (Damián)', catOther:'Other expenses',
+  secBilling:'1 · Billing & collections', kInvDraws:'Invoiced (draws)', kRetention:'Retention', kInvReceivable:'Invoiced receivable',
+  kBalanceReceivable:'Balance receivable (contract − collected)', kPctInvoiced:'% of contract invoiced',
+  secCosts:'2 · Project costs (budget vs actual)', thCostCat:'Cost category', thBudget:'Budget', thActual:'Actual',
+  thVarAmt:'Variance $', thVarPct:'Variance %', totalCosts:'Total costs',
+  noBudgetNote:'No budget entered: fill in the amounts under “Report assumptions” to see variances and % of budget used.',
+  secSummary:'3 · Summary & profitability', kTotalCosts:'Total costs to date', kGrossProfit:'Gross profit (revised contract − costs)',
+  kGrossMargin:'Gross margin', kPctProgress:'% invoiced (progress)', kPctBudget:'% budget used', kCash:'Cash position (collected − paid)',
+  paidOut:'Paid out: ', paidOutNote:'(recorded expenses + paid crew).', crewPending:' Crew pending payment: ',
+  profitNote:' Profit is against the full revised contract; with work still in progress it is a snapshot to date, not the final result.',
+  secCollDetail:'4 · Collections detail', totalInvColl:'Total invoiced / collected', collectedWord:'Collected: ',
+  secPayDetail:'4 · Payments detail', thType:'Type', thVendorPayee:'Vendor / payee', crewWord:'Crew',
+  totalPayments:'Total recorded payments', noPayments:'No payments yet.',
+  addCommission:'Add commission (Damián)', addCommissionBtn:'Add commission', fPayeeShort:'Payee'
+}};
+let LANG = localStorage.getItem('faz_lang') || 'es';
+function tr(k){ return (STR[LANG] && STR[LANG][k]) || STR.es[k] || k; }
+
 const ESTATUS_PROY = ['Cotizado','En curso','Facturado','Cerrado'];
 const CATS_GASTO = ['Labor','Materiales','Herramientas','Renta equipo','Combustible','Comisión','Seguro','Otro'];
 
@@ -103,9 +220,9 @@ function today(){ return new Date().toISOString().substring(0,10); }
 function entregaChip(p){
   if(!p.fechaCompromiso || p.estatus==='Cerrado') return null;
   const fc = String(p.fechaCompromiso).substring(0,10);
-  if(fc < today()) return <span className="chip venc">VENCIDO</span>;
+  if(fc < today()) return <span className="chip venc">{tr('overdue')}</span>;
   const lim = new Date(); lim.setDate(lim.getDate()+7);
-  if(fc <= lim.toISOString().substring(0,10)) return <span className="chip porv">Por vencer</span>;
+  if(fc <= lim.toISOString().substring(0,10)) return <span className="chip porv">{tr('dueSoon')}</span>;
   return null;
 }
 
@@ -251,13 +368,13 @@ function informeData(p, draws, gastos, pagos){
   const cuadTotal = ps.reduce((s,x)=>s+num(x.monto),0);
   const cuadPagada = ps.filter(x=>x.estatus==='Pagado').reduce((s,x)=>s+num(x.monto),0);
   const costos = [
-    { label:'Labor — pagos a cuadrilla', real: cuadTotal + cat('Labor'), ppto: num(p.pptoLabor) },
-    { label:'Materiales', real: cat('Materiales'), ppto: num(p.pptoMateriales) },
-    { label:'Renta de equipo', real: cat('Renta equipo'), ppto: num(p.pptoRentaEquipo) },
-    { label:'Herramientas', real: cat('Herramientas'), ppto: num(p.pptoHerramientas) },
-    { label:'Combustible', real: cat('Combustible'), ppto: num(p.pptoCombustible) },
-    { label:'Comisión (Damián)', real: cat('Comisión'), ppto: num(p.pptoComision) },
-    { label:'Otros gastos', real: gs.filter(g=>CATS_INFORME.indexOf(g.categoria)<0).reduce((s,g)=>s+num(g.monto),0), ppto: num(p.pptoOtro) },
+    { label:tr('catLaborCrew'), real: cuadTotal + cat('Labor'), ppto: num(p.pptoLabor) },
+    { label:tr('catMaterials'), real: cat('Materiales'), ppto: num(p.pptoMateriales) },
+    { label:tr('catRental'), real: cat('Renta equipo'), ppto: num(p.pptoRentaEquipo) },
+    { label:tr('catTools'), real: cat('Herramientas'), ppto: num(p.pptoHerramientas) },
+    { label:tr('catFuel'), real: cat('Combustible'), ppto: num(p.pptoCombustible) },
+    { label:tr('catCommission'), real: cat('Comisión'), ppto: num(p.pptoComision) },
+    { label:tr('catOther'), real: gs.filter(g=>CATS_INFORME.indexOf(g.categoria)<0).reduce((s,g)=>s+num(g.monto),0), ppto: num(p.pptoOtro) },
   ];
   const totalCostos = costos.reduce((s,c)=>s+c.real,0);
   const totalPpto = costos.reduce((s,c)=>s+c.ppto,0);
@@ -280,7 +397,7 @@ function InformeFinanciero({ p, data, reload, setError }){
   const inf = informeData(p, data.draws, data.gastos, data.pagos);
   const detallePagos = [
     ...inf.gs.map(g=>({ fecha:g.fecha||'', tipo:g.categoria, quien:g.proveedor||'', concepto:g.descripcion||'', monto:num(g.monto), estatus:'Pagado' })),
-    ...inf.ps.map(x=>({ fecha:x.fecha||'', tipo:'Cuadrilla', quien:x.receptor||'', concepto:x.concepto||'', monto:num(x.monto), estatus:x.estatus }))
+    ...inf.ps.map(x=>({ fecha:x.fecha||'', tipo:tr('crewWord'), quien:x.receptor||'', concepto:x.concepto||'', monto:num(x.monto), estatus:x.estatus }))
   ].sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
 
   const guardarSupuestos = async (vals)=>{
@@ -298,53 +415,53 @@ function InformeFinanciero({ p, data, reload, setError }){
       <div className="card rep-head">
         <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12, flexWrap:'wrap'}}>
           <div>
-            <h2 style={{margin:0}}>Informe Financiero — Job Cost Report</h2>
+            <h2 style={{margin:0}}>{tr('repTitle')}</h2>
             <div className="muted" style={{marginTop:2}}>{p.nombre}{p.direccion && p.direccion!==p.nombre ? ' · '+p.direccion : ''} — {p.cliente||'—'}</div>
-            <div className="small muted">{p.tipoTrabajo||''} · Estatus: {p.estatus} · Inicio: {p.fechaInicio||'—'}</div>
+            <div className="small muted">{p.tipoTrabajo||''} · {tr('statusWord')}: {p.estatus} · {tr('startWord')}: {p.fechaInicio||'—'}</div>
           </div>
-          <button className="btn gold noprint" onClick={()=>window.print()}>Imprimir informe</button>
+          <button className="btn gold noprint" onClick={()=>window.print()}>{tr('printReport')}</button>
         </div>
         <table style={{marginTop:12}}>
           <tbody>
-            <tr><td>Contrato original</td><td className="num"><b>{money(p.montoContrato)}</b></td></tr>
-            <tr><td className="muted">— Parte A</td><td className="num">{faseTxt(p.contratoParteA, <span className="muted">pendiente de tarifa</span>)}</td></tr>
-            <tr><td className="muted">— Parte B</td><td className="num">{faseTxt(p.contratoParteB, <span className="muted">—</span>)}</td></tr>
-            <tr><td>(+) Órdenes de cambio aprobadas</td><td className="num">{money(inf.oc)}</td></tr>
-            <tr className="tot"><td>Contrato revisado</td><td className="num">{money(inf.contratoRev)}</td></tr>
+            <tr><td>{tr('origContract')}</td><td className="num"><b>{money(p.montoContrato)}</b></td></tr>
+            <tr><td className="muted">{tr('partA')}</td><td className="num">{faseTxt(p.contratoParteA, <span className="muted">{tr('ratePending')}</span>)}</td></tr>
+            <tr><td className="muted">{tr('partB')}</td><td className="num">{faseTxt(p.contratoParteB, <span className="muted">—</span>)}</td></tr>
+            <tr><td>{tr('changeOrders')}</td><td className="num">{money(inf.oc)}</td></tr>
+            <tr className="tot"><td>{tr('revisedContract')}</td><td className="num">{money(inf.contratoRev)}</td></tr>
           </tbody>
         </table>
-        {p.metodoCobro ? <p className="small" style={{marginTop:10}}><b>Método de cobro: </b>{p.metodoCobro}</p> : null}
+        {p.metodoCobro ? <p className="small" style={{marginTop:10}}><b>{tr('billingMethod')}</b>{p.metodoCobro}</p> : null}
       </div>
 
       <div className="card noprint">
-        <b>Supuestos del informe</b> <span className="small muted">(fases, órdenes de cambio, retención y presupuesto por categoría — se guardan en el proyecto)</span>
-        <AddForm submitLabel="Guardar supuestos" onSubmit={guardarSupuestos} fields={[
-          {k:'contratoParteA', label:'Contrato Parte A ($)', type:'number', def:p.contratoParteA||''},
-          {k:'contratoParteB', label:'Contrato Parte B ($)', type:'number', def:p.contratoParteB||''},
-          {k:'ordenesCambio', label:'Órdenes de cambio ($)', type:'number', def:p.ordenesCambio||''},
-          {k:'retencionPct', label:'Retención (%)', type:'number', def:p.retencionPct||''},
-          {k:'pptoLabor', label:'Ppto. Labor ($)', type:'number', def:p.pptoLabor||''},
-          {k:'pptoMateriales', label:'Ppto. Materiales ($)', type:'number', def:p.pptoMateriales||''},
-          {k:'pptoRentaEquipo', label:'Ppto. Renta equipo ($)', type:'number', def:p.pptoRentaEquipo||''},
-          {k:'pptoHerramientas', label:'Ppto. Herramientas ($)', type:'number', def:p.pptoHerramientas||''},
-          {k:'pptoCombustible', label:'Ppto. Combustible ($)', type:'number', def:p.pptoCombustible||''},
-          {k:'pptoComision', label:'Ppto. Comisión ($)', type:'number', def:p.pptoComision||''},
-          {k:'pptoOtro', label:'Ppto. Otros ($)', type:'number', def:p.pptoOtro||''},
+        <b>{tr('assumptions')}</b> <span className="small muted">{tr('assumptionsNote')}</span>
+        <AddForm submitLabel={tr('saveAssumptions')} onSubmit={guardarSupuestos} fields={[
+          {k:'contratoParteA', label:tr('fPartA'), type:'number', def:p.contratoParteA||''},
+          {k:'contratoParteB', label:tr('fPartB'), type:'number', def:p.contratoParteB||''},
+          {k:'ordenesCambio', label:tr('fChangeOrders'), type:'number', def:p.ordenesCambio||''},
+          {k:'retencionPct', label:tr('fRetention'), type:'number', def:p.retencionPct||''},
+          {k:'pptoLabor', label:tr('fBdLabor'), type:'number', def:p.pptoLabor||''},
+          {k:'pptoMateriales', label:tr('fBdMaterials'), type:'number', def:p.pptoMateriales||''},
+          {k:'pptoRentaEquipo', label:tr('fBdRental'), type:'number', def:p.pptoRentaEquipo||''},
+          {k:'pptoHerramientas', label:tr('fBdTools'), type:'number', def:p.pptoHerramientas||''},
+          {k:'pptoCombustible', label:tr('fBdFuel'), type:'number', def:p.pptoCombustible||''},
+          {k:'pptoComision', label:tr('fBdCommission'), type:'number', def:p.pptoComision||''},
+          {k:'pptoOtro', label:tr('fBdOther'), type:'number', def:p.pptoOtro||''},
         ]} />
       </div>
 
-      <h3>1 · Facturación y cobros</h3>
+      <h3>{tr('secBilling')}</h3>
       <div className="stats">
-        <div className="stat"><div className="k">Facturado (draws)</div><div className="v">{money(inf.facturado)}</div></div>
-        <div className="stat"><div className="k">Cobrado</div><div className="v">{money(inf.cobrado)}</div></div>
-        <div className="stat"><div className="k">Retención ({inf.retPct}%)</div><div className="v">{money(inf.retencion)}</div></div>
-        <div className="stat"><div className="k">Facturado por cobrar</div><div className="v">{money(inf.porCobrarFact)}</div></div>
-        <div className="stat"><div className="k">Saldo por cobrar (contrato − cobrado)</div><div className="v">{money(inf.saldoContrato)}</div></div>
-        <div className="stat"><div className="k">% facturado del contrato</div><div className="v">{pctTxt(inf.pctFact)}</div></div>
+        <div className="stat"><div className="k">{tr('kInvDraws')}</div><div className="v">{money(inf.facturado)}</div></div>
+        <div className="stat"><div className="k">{tr('kCollected')}</div><div className="v">{money(inf.cobrado)}</div></div>
+        <div className="stat"><div className="k">{tr('kRetention')} ({inf.retPct}%)</div><div className="v">{money(inf.retencion)}</div></div>
+        <div className="stat"><div className="k">{tr('kInvReceivable')}</div><div className="v">{money(inf.porCobrarFact)}</div></div>
+        <div className="stat"><div className="k">{tr('kBalanceReceivable')}</div><div className="v">{money(inf.saldoContrato)}</div></div>
+        <div className="stat"><div className="k">{tr('kPctInvoiced')}</div><div className="v">{pctTxt(inf.pctFact)}</div></div>
       </div>
 
-      <h3>2 · Costos del proyecto (presupuesto vs real)</h3>
-      <table><thead><tr><th>Categoría de costo</th><th className="num">Presupuesto</th><th className="num">Real</th><th className="num">Varianza $</th><th className="num">Varianza %</th></tr></thead>
+      <h3>{tr('secCosts')}</h3>
+      <table><thead><tr><th>{tr('thCostCat')}</th><th className="num">{tr('thBudget')}</th><th className="num">{tr('thActual')}</th><th className="num">{tr('thVarAmt')}</th><th className="num">{tr('thVarPct')}</th></tr></thead>
         <tbody>
           {inf.costos.map((c,i)=>{
             const v = c.ppto - c.real;
@@ -354,49 +471,49 @@ function InformeFinanciero({ p, data, reload, setError }){
               <td className="num" style={c.ppto?{color:v<0?'var(--warn)':'var(--ok)', fontWeight:700}:{}}>{c.ppto ? money(v) : '—'}</td>
               <td className="num">{c.ppto ? pctTxt(v/c.ppto*100) : '—'}</td></tr>);
           })}
-          <tr className="tot"><td>Total costos</td><td className="num">{inf.totalPpto ? money(inf.totalPpto) : '—'}</td>
+          <tr className="tot"><td>{tr('totalCosts')}</td><td className="num">{inf.totalPpto ? money(inf.totalPpto) : '—'}</td>
             <td className="num">{money(inf.totalCostos)}</td>
             <td className="num">{inf.totalPpto ? money(inf.totalPpto-inf.totalCostos) : '—'}</td>
             <td className="num">{inf.totalPpto ? pctTxt((inf.totalPpto-inf.totalCostos)/inf.totalPpto*100) : '—'}</td></tr>
         </tbody></table>
-      {!inf.totalPpto ? <p className="small muted">Sin presupuesto capturado: llena los montos en “Supuestos del informe” para ver varianzas y % de presupuesto consumido.</p> : null}
+      {!inf.totalPpto ? <p className="small muted">{tr('noBudgetNote')}</p> : null}
 
-      <h3>3 · Resumen y rentabilidad</h3>
+      <h3>{tr('secSummary')}</h3>
       <div className="stats">
-        <div className="stat"><div className="k">Costos totales a la fecha</div><div className="v">{money(inf.totalCostos)}</div></div>
-        <div className="stat"><div className="k">Utilidad bruta (contrato rev. − costos)</div><div className={'v'+(inf.utilidad<0?' neg':'')}>{money(inf.utilidad)}</div></div>
-        <div className="stat"><div className="k">Margen bruto</div><div className="v">{pctTxt(inf.margen)}</div></div>
-        <div className="stat"><div className="k">% facturado (avance)</div><div className="v">{pctTxt(inf.pctFact)}</div></div>
-        <div className="stat"><div className="k">% presupuesto consumido</div><div className="v">{pctTxt(inf.pctPpto)}</div></div>
-        <div className="stat"><div className="k">Posición de caja (cobrado − pagado)</div><div className={'v'+(inf.caja<0?' neg':'')}>{money(inf.caja)}</div></div>
+        <div className="stat"><div className="k">{tr('kTotalCosts')}</div><div className="v">{money(inf.totalCostos)}</div></div>
+        <div className="stat"><div className="k">{tr('kGrossProfit')}</div><div className={'v'+(inf.utilidad<0?' neg':'')}>{money(inf.utilidad)}</div></div>
+        <div className="stat"><div className="k">{tr('kGrossMargin')}</div><div className="v">{pctTxt(inf.margen)}</div></div>
+        <div className="stat"><div className="k">{tr('kPctProgress')}</div><div className="v">{pctTxt(inf.pctFact)}</div></div>
+        <div className="stat"><div className="k">{tr('kPctBudget')}</div><div className="v">{pctTxt(inf.pctPpto)}</div></div>
+        <div className="stat"><div className="k">{tr('kCash')}</div><div className={'v'+(inf.caja<0?' neg':'')}>{money(inf.caja)}</div></div>
       </div>
-      <p className="small muted">Egresos pagados: {money(inf.egresos)} (gastos registrados + cuadrilla pagada).{inf.cuadPend>0 ? ' Cuadrilla pendiente de pago: '+money(inf.cuadPend)+'.' : ''} La utilidad es contra el contrato revisado completo; con el trabajo aún en curso es una foto a la fecha, no el resultado final.</p>
+      <p className="small muted">{tr('paidOut')}{money(inf.egresos)} {tr('paidOutNote')}{inf.cuadPend>0 ? tr('crewPending')+money(inf.cuadPend)+'.' : ''}{tr('profitNote')}</p>
 
-      <h3>4 · Detalle de cobros</h3>
-      {inf.ds.length ? <table><thead><tr><th>Fecha enviado</th><th># Draw</th><th>Invoice</th><th>Descripción</th><th className="num">Facturado</th><th>Estatus</th><th>Fecha pagado</th></tr></thead>
+      <h3>{tr('secCollDetail')}</h3>
+      {inf.ds.length ? <table><thead><tr><th>{tr('fDateSent')}</th><th># Draw</th><th>Invoice</th><th>{tr('thDesc')}</th><th className="num">{tr('kInvoiced')}</th><th>{tr('thStatus')}</th><th>{tr('fDatePaid')}</th></tr></thead>
         <tbody>{inf.ds.map(d=>(
           <tr key={d.id}><td>{d.fechaEnviado||'—'}</td><td>{d.numeroDraw}</td><td>{d.invoiceNum}</td><td>{d.descripcion}</td>
             <td className="num">{money(d.monto)}</td>
             <td><span className={'chip '+(d.estatusPago==='Pagado'?'pag':'pend')}>{d.estatusPago}</span></td>
             <td>{d.fechaPagado||'—'}</td></tr>
-        ))}<tr className="tot"><td colSpan="4">Total facturado / cobrado</td><td className="num">{money(inf.facturado)}</td><td colSpan="2">Cobrado: {money(inf.cobrado)}</td></tr></tbody></table>
-        : <div className="empty">Sin draws todavía.</div>}
+        ))}<tr className="tot"><td colSpan="4">{tr('totalInvColl')}</td><td className="num">{money(inf.facturado)}</td><td colSpan="2">{tr('collectedWord')}{money(inf.cobrado)}</td></tr></tbody></table>
+        : <div className="empty">{tr('noDraws')}</div>}
 
-      <h3>4 · Detalle de pagos</h3>
-      {detallePagos.length ? <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Proveedor / receptor</th><th>Concepto</th><th className="num">Monto</th><th>Estatus</th></tr></thead>
+      <h3>{tr('secPayDetail')}</h3>
+      {detallePagos.length ? <table><thead><tr><th>{tr('fDate')}</th><th>{tr('thType')}</th><th>{tr('thVendorPayee')}</th><th>{tr('thConcept')}</th><th className="num">{tr('thAmount')}</th><th>{tr('thStatus')}</th></tr></thead>
         <tbody>{detallePagos.map((x,i)=>(
-          <tr key={i}><td>{x.fecha||'—'}</td><td>{x.tipo}</td><td>{x.quien||<span className="muted">(sin nombre)</span>}</td><td>{x.concepto}</td>
+          <tr key={i}><td>{x.fecha||'—'}</td><td>{x.tipo}</td><td>{x.quien||<span className="muted">{tr('noName')}</span>}</td><td>{x.concepto}</td>
             <td className="num">{money(x.monto)}</td><td>{x.estatus}</td></tr>
-        ))}<tr className="tot"><td colSpan="4">Total pagos registrados</td><td className="num">{money(inf.totalCostos)}</td><td></td></tr></tbody></table>
-        : <div className="empty">Sin pagos todavía.</div>}
+        ))}<tr className="tot"><td colSpan="4">{tr('totalPayments')}</td><td className="num">{money(inf.totalCostos)}</td><td></td></tr></tbody></table>
+        : <div className="empty">{tr('noPayments')}</div>}
 
       <div className="noprint">
-        <h3>Agregar comisión (Damián)</h3>
-        <AddForm submitLabel="Agregar comisión" onSubmit={addComision} fields={[
-          {k:'fecha', label:'Fecha', type:'date', def:today(), req:1},
-          {k:'proveedor', label:'Receptor', def:'Damián'},
-          {k:'descripcion', label:'Descripción', wide:1},
-          {k:'monto', label:'Monto', type:'number', req:1},
+        <h3>{tr('addCommission')}</h3>
+        <AddForm submitLabel={tr('addCommissionBtn')} onSubmit={addComision} fields={[
+          {k:'fecha', label:tr('fDate'), type:'date', def:today(), req:1},
+          {k:'proveedor', label:tr('fPayeeShort'), def:'Damián'},
+          {k:'descripcion', label:tr('fDesc'), wide:1},
+          {k:'monto', label:tr('fAmount'), type:'number', req:1},
         ]} />
       </div>
     </div>
@@ -426,7 +543,7 @@ function AddForm({ fields, onSubmit, submitLabel }){
           </div>
         ))}
       </div>
-      <button className="btn" disabled={busy}>{busy?'Guardando…':(submitLabel||'Agregar')}</button>
+      <button className="btn" disabled={busy}>{busy?tr('saving'):(submitLabel||tr('add'))}</button>
     </form>
   );
 }
@@ -442,7 +559,7 @@ function ProyectoDetalle({ p, data, reload, setError }){
 
   const add = (tab) => async (vals)=>{ try{ await createRec(tab, { ...vals, proyectoId: p.id }); reload(); }
                                        catch(e){ setError(String(e.message||e)); } };
-  const marcarPagado = async (d)=>{ const f = prompt('Fecha de pago (YYYY-MM-DD):', today()); if(f===null) return;
+  const marcarPagado = async (d)=>{ const f = prompt(tr('payDatePrompt'), today()); if(f===null) return;
     try{ await updateRec('draws', d.id, { estatusPago:'Pagado', fechaPagado:f }); reload(); }
     catch(e){ setError(String(e.message||e)); } };
   const togglePago = async (x)=>{ try{ await updateRec('pagoscuadrilla', x.id,
@@ -453,96 +570,96 @@ function ProyectoDetalle({ p, data, reload, setError }){
     <div>
       <div className="card">
         <div className="grid">
-          <div><b>Proyecto</b>{p.id} — {p.nombre}</div>
-          <div><b>Cliente</b>{p.cliente||'—'}</div>
-          <div><b>Dirección</b>{p.direccion||'—'}</div>
-          <div><b>Tipo de trabajo</b>{p.tipoTrabajo||'—'}</div>
-          <div><b>Método de cobro</b>{p.metodoCobro||'—'}</div>
-          <div><b>Estatus</b><span className={'chip'+(p.estatus==='En curso'?' curso':'')}>{p.estatus}</span></div>
-          <div><b>Fecha de inicio</b>{p.fechaInicio||'—'}</div>
-          <div><b>Fecha compromiso de entrega</b>{p.fechaCompromiso ? <>{String(p.fechaCompromiso).substring(0,10)} {entregaChip(p)}</> : '—'}</div>
+          <div><b>{tr('dProject')}</b>{p.id} — {p.nombre}</div>
+          <div><b>{tr('dClient')}</b>{p.cliente||'—'}</div>
+          <div><b>{tr('dAddress')}</b>{p.direccion||'—'}</div>
+          <div><b>{tr('dWorkType')}</b>{p.tipoTrabajo||'—'}</div>
+          <div><b>{tr('dBilling')}</b>{p.metodoCobro||'—'}</div>
+          <div><b>{tr('dStatus')}</b><span className={'chip'+(p.estatus==='En curso'?' curso':'')}>{p.estatus}</span></div>
+          <div><b>{tr('dStart')}</b>{p.fechaInicio||'—'}</div>
+          <div><b>{tr('dCommit')}</b>{p.fechaCompromiso ? <>{String(p.fechaCompromiso).substring(0,10)} {entregaChip(p)}</> : '—'}</div>
         </div>
-        {p.notas ? <p className="small" style={{marginTop:12, whiteSpace:'pre-wrap'}}><b>Notas: </b>{p.notas}</p> : null}
+        {p.notas ? <p className="small" style={{marginTop:12, whiteSpace:'pre-wrap'}}><b>{tr('dNotes')}</b>{p.notas}</p> : null}
       </div>
 
       <div className="vtabs noprint">
-        <button className={'vtab'+(vista==='operacion'?' on':'')} onClick={()=>setVista('operacion')}>Operación</button>
-        <button className={'vtab'+(vista==='informe'?' on':'')} onClick={()=>setVista('informe')}>Informe Financiero</button>
+        <button className={'vtab'+(vista==='operacion'?' on':'')} onClick={()=>setVista('operacion')}>{tr('tabOps')}</button>
+        <button className={'vtab'+(vista==='informe'?' on':'')} onClick={()=>setVista('informe')}>{tr('tabReport')}</button>
       </div>
 
       {vista==='informe' ? <InformeFinanciero p={p} data={data} reload={reload} setError={setError} /> : <>
       <div className="stats">
-        <div className="stat"><div className="k">Contrato</div><div className="v">{money(t.contrato)}</div></div>
-        <div className="stat"><div className="k">Facturado</div><div className="v">{money(t.facturado)}</div></div>
-        <div className="stat"><div className="k">Cobrado</div><div className="v">{money(t.cobrado)}</div></div>
-        <div className="stat"><div className="k">Por cobrar</div><div className="v">{money(t.porCobrar)}</div></div>
-        <div className="stat"><div className="k">Gastos</div><div className="v">{money(t.gastos)}</div></div>
-        <div className="stat"><div className="k">Cuadrilla</div><div className="v">{money(t.cuadrilla)}</div></div>
-        <div className="stat"><div className="k">Margen</div><div className={'v'+(t.margen<0?' neg':'')}>{money(t.margen)}</div></div>
+        <div className="stat"><div className="k">{tr('kContract')}</div><div className="v">{money(t.contrato)}</div></div>
+        <div className="stat"><div className="k">{tr('kInvoiced')}</div><div className="v">{money(t.facturado)}</div></div>
+        <div className="stat"><div className="k">{tr('kCollected')}</div><div className="v">{money(t.cobrado)}</div></div>
+        <div className="stat"><div className="k">{tr('kReceivable')}</div><div className="v">{money(t.porCobrar)}</div></div>
+        <div className="stat"><div className="k">{tr('kExpenses')}</div><div className="v">{money(t.gastos)}</div></div>
+        <div className="stat"><div className="k">{tr('kCrew')}</div><div className="v">{money(t.cuadrilla)}</div></div>
+        <div className="stat"><div className="k">{tr('kMargin')}</div><div className={'v'+(t.margen<0?' neg':'')}>{money(t.margen)}</div></div>
       </div>
 
-      <h3>Draws / Invoices</h3>
-      {ds.length ? <table><thead><tr><th>#</th><th>Invoice</th><th>Descripción</th><th className="num">Monto</th><th>Enviado</th><th>Pagado</th><th>Estatus</th><th></th></tr></thead>
+      <h3>{tr('secDraws')}</h3>
+      {ds.length ? <table><thead><tr><th>#</th><th>Invoice</th><th>{tr('thDesc')}</th><th className="num">{tr('thAmount')}</th><th>{tr('thSent')}</th><th>{tr('thPaid')}</th><th>{tr('thStatus')}</th><th></th></tr></thead>
         <tbody>{ds.map(d=>(
           <tr key={d.id}><td>{d.numeroDraw}</td><td>{d.invoiceNum}</td><td>{d.descripcion}</td>
             <td className="num">{money(d.monto)}</td><td>{d.fechaEnviado||'—'}</td><td>{d.fechaPagado||'—'}</td>
             <td><span className={'chip '+(d.estatusPago==='Pagado'?'pag':'pend')}>{d.estatusPago}</span></td>
-            <td><button className="btn mini" onClick={()=>invoicePDF(p, d)}>PDF</button>{d.estatusPago!=='Pagado' ? <button className="btn mini gold" onClick={()=>marcarPagado(d)}>Marcar pagado</button> : null}</td></tr>
-        ))}</tbody></table> : <div className="empty">Sin draws todavía.</div>}
-      <AddForm submitLabel="Agregar draw" onSubmit={add('draws')} fields={[
-        {k:'numeroDraw', label:'# Draw', type:'number', req:1},
-        {k:'invoiceNum', label:'Invoice (FM-#####)', ph:'FM-00222'},
-        {k:'descripcion', label:'Descripción', wide:1},
-        {k:'monto', label:'Monto', type:'number', req:1},
-        {k:'fechaEnviado', label:'Fecha enviado', type:'date', def:today()},
-        {k:'estatusPago', label:'Estatus', type:'select', options:['Pendiente','Pagado'], def:'Pendiente'},
-        {k:'fechaPagado', label:'Fecha pagado', type:'date'},
+            <td><button className="btn mini" onClick={()=>invoicePDF(p, d)}>PDF</button>{d.estatusPago!=='Pagado' ? <button className="btn mini gold" onClick={()=>marcarPagado(d)}>{tr('markPaid')}</button> : null}</td></tr>
+        ))}</tbody></table> : <div className="empty">{tr('noDraws')}</div>}
+      <AddForm submitLabel={tr('addDraw')} onSubmit={add('draws')} fields={[
+        {k:'numeroDraw', label:tr('fDrawNum'), type:'number', req:1},
+        {k:'invoiceNum', label:tr('fInvoice'), ph:'FM-00222'},
+        {k:'descripcion', label:tr('fDesc'), wide:1},
+        {k:'monto', label:tr('fAmount'), type:'number', req:1},
+        {k:'fechaEnviado', label:tr('fDateSent'), type:'date', def:today()},
+        {k:'estatusPago', label:tr('fStatus'), type:'select', options:['Pendiente','Pagado'], def:'Pendiente'},
+        {k:'fechaPagado', label:tr('fDatePaid'), type:'date'},
       ]} />
 
-      <h3>Gastos del proyecto</h3>
-      {gs.length ? <table><thead><tr><th>Fecha</th><th>Categoría</th><th>Proveedor</th><th>Descripción</th><th className="num">Monto</th><th>Recibo</th></tr></thead>
+      <h3>{tr('secExpenses')}</h3>
+      {gs.length ? <table><thead><tr><th>{tr('fDate')}</th><th>{tr('thCategory')}</th><th>{tr('thVendor')}</th><th>{tr('thDesc')}</th><th className="num">{tr('thAmount')}</th><th>{tr('thReceipt')}</th></tr></thead>
         <tbody>{gs.map(g=>(
           <tr key={g.id}><td>{g.fecha}</td><td>{g.categoria}</td><td>{g.proveedor}</td><td>{g.descripcion}</td>
             <td className="num">{money(g.monto)}</td>
-            <td>{g.reciboUrl ? <a href={g.reciboUrl} target="_blank" rel="noreferrer">Ver</a> : <span className="muted">—</span>}</td></tr>
-        ))}<tr className="tot"><td colSpan="4">Total gastos</td><td className="num">{money(t.gastos)}</td><td></td></tr></tbody></table>
-        : <div className="empty">Sin gastos todavía.</div>}
-      <AddForm submitLabel="Agregar gasto" onSubmit={add('gastos')} fields={[
-        {k:'fecha', label:'Fecha', type:'date', def:today(), req:1},
-        {k:'categoria', label:'Categoría', type:'select', options:CATS_GASTO, def:'Materiales'},
-        {k:'proveedor', label:'Proveedor'},
-        {k:'descripcion', label:'Descripción', wide:1},
-        {k:'monto', label:'Monto', type:'number', req:1},
-        {k:'reciboUrl', label:'URL del recibo (Drive)'},
+            <td>{g.reciboUrl ? <a href={g.reciboUrl} target="_blank" rel="noreferrer">{tr('view')}</a> : <span className="muted">—</span>}</td></tr>
+        ))}<tr className="tot"><td colSpan="4">{tr('totalExpenses')}</td><td className="num">{money(t.gastos)}</td><td></td></tr></tbody></table>
+        : <div className="empty">{tr('noExpenses')}</div>}
+      <AddForm submitLabel={tr('addExpense')} onSubmit={add('gastos')} fields={[
+        {k:'fecha', label:tr('fDate'), type:'date', def:today(), req:1},
+        {k:'categoria', label:tr('fCategory'), type:'select', options:CATS_GASTO, def:'Materiales'},
+        {k:'proveedor', label:tr('fVendor')},
+        {k:'descripcion', label:tr('fDesc'), wide:1},
+        {k:'monto', label:tr('fAmount'), type:'number', req:1},
+        {k:'reciboUrl', label:tr('fReceiptUrl')},
       ]} />
 
-      <h3>Pagos a cuadrilla</h3>
-      {ps.length ? <table><thead><tr><th>Fecha</th><th>Receptor</th><th>Concepto</th><th className="num">Monto</th><th>Estatus</th><th></th></tr></thead>
+      <h3>{tr('secCrew')}</h3>
+      {ps.length ? <table><thead><tr><th>{tr('fDate')}</th><th>{tr('thPayee')}</th><th>{tr('thConcept')}</th><th className="num">{tr('thAmount')}</th><th>{tr('thStatus')}</th><th></th></tr></thead>
         <tbody>{ps.map(x=>(
-          <tr key={x.id}><td>{x.fecha}</td><td>{x.receptor||<span className="muted">(sin nombre)</span>}</td><td>{x.concepto}</td>
+          <tr key={x.id}><td>{x.fecha}</td><td>{x.receptor||<span className="muted">{tr('noName')}</span>}</td><td>{x.concepto}</td>
             <td className="num">{money(x.monto)}</td>
             <td><span className={'chip '+(x.estatus==='Pagado'?'pag':'pend')}>{x.estatus}</span></td>
-            <td><button className="btn mini" onClick={()=>togglePago(x)}>{x.estatus==='Pagado'?'Marcar pendiente':'Marcar pagado'}</button></td></tr>
-        ))}<tr className="tot"><td colSpan="3">Total cuadrilla</td><td className="num">{money(t.cuadrilla)}</td><td></td><td></td></tr></tbody></table>
-        : <div className="empty">Sin pagos a cuadrilla todavía.</div>}
-      <AddForm submitLabel="Agregar pago a cuadrilla" onSubmit={add('pagoscuadrilla')} fields={[
-        {k:'fecha', label:'Fecha', type:'date', def:today(), req:1},
-        {k:'receptor', label:'Receptor (nombre)', req:1},
-        {k:'concepto', label:'Concepto', wide:1},
-        {k:'monto', label:'Monto', type:'number', req:1},
-        {k:'estatus', label:'Estatus', type:'select', options:['Pagado','Pendiente'], def:'Pagado'},
+            <td><button className="btn mini" onClick={()=>togglePago(x)}>{x.estatus==='Pagado'?tr('markPending'):tr('markPaid')}</button></td></tr>
+        ))}<tr className="tot"><td colSpan="3">{tr('totalCrew')}</td><td className="num">{money(t.cuadrilla)}</td><td></td><td></td></tr></tbody></table>
+        : <div className="empty">{tr('noCrew')}</div>}
+      <AddForm submitLabel={tr('addCrew')} onSubmit={add('pagoscuadrilla')} fields={[
+        {k:'fecha', label:tr('fDate'), type:'date', def:today(), req:1},
+        {k:'receptor', label:tr('fPayee'), req:1},
+        {k:'concepto', label:tr('fConcept'), wide:1},
+        {k:'monto', label:tr('fAmount'), type:'number', req:1},
+        {k:'estatus', label:tr('fStatus'), type:'select', options:['Pagado','Pendiente'], def:'Pagado'},
       ]} />
 
-      <h3>Documentos</h3>
-      {docs.length ? <table><thead><tr><th>Documento</th><th>Fecha</th><th>Link</th></tr></thead>
+      <h3>{tr('secDocs')}</h3>
+      {docs.length ? <table><thead><tr><th>{tr('doc')}</th><th>{tr('date')}</th><th>{tr('link')}</th></tr></thead>
         <tbody>{docs.map(d=>(
           <tr key={d.id}><td>{d.label}</td><td>{d.fecha||'—'}</td>
-            <td>{d.url ? <a href={d.url} target="_blank" rel="noreferrer">Abrir</a> : '—'}</td></tr>
-        ))}</tbody></table> : <div className="empty">Sin documentos todavía.</div>}
-      <AddForm submitLabel="Agregar documento" onSubmit={add('documentos')} fields={[
-        {k:'label', label:'Nombre / tipo', req:1, wide:1},
-        {k:'url', label:'URL (Drive)', wide:1},
-        {k:'fecha', label:'Fecha', type:'date', def:today()},
+            <td>{d.url ? <a href={d.url} target="_blank" rel="noreferrer">{tr('open')}</a> : '—'}</td></tr>
+        ))}</tbody></table> : <div className="empty">{tr('noDocs')}</div>}
+      <AddForm submitLabel={tr('addDoc')} onSubmit={add('documentos')} fields={[
+        {k:'label', label:tr('fDocName'), req:1, wide:1},
+        {k:'url', label:tr('fDocUrl'), wide:1},
+        {k:'fecha', label:tr('fDate'), type:'date', def:today()},
       ]} />
       </>}
     </div>
@@ -553,6 +670,8 @@ function App(){
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [sel, setSel] = useState(null);
+  const [view, setView] = useState('projects');
+  const [lang, setLang] = useState(LANG);
   const [showNew, setShowNew] = useState(false);
   const [showCfg, setShowCfg] = useState(false);
   const [cfgUrl, setCfgUrl] = useState(CFG.url);
@@ -580,62 +699,82 @@ function App(){
   const saveCfg = ()=>{ localStorage.setItem('faz_api_url', cfgUrl.trim());
     localStorage.setItem('faz_api_token', cfgTok.trim()); location.reload(); };
 
+  const switchLang = (l)=>{ LANG = l; localStorage.setItem('faz_lang', l);
+    document.documentElement.lang = l; setLang(l); };
+  const capDocs = data ? data.documentos.filter(d=>d.proyectoId==='CAPACITACION') : [];
+
   return (
     <div>
       <header>
         <div className="logo"><img src="assets/logo-faz-construction.png" alt="Faz Management Construction" /></div>
         <div className="sp"></div>
-        <button className="hbtn" onClick={()=>setShowCfg(!showCfg)}>Config</button>
-        <button className="hbtn" onClick={reload}>↻ Actualizar</button>
-        <button className="hbtn gold" onClick={()=>{ setSel(null); setShowNew(!showNew); }}>+ Nuevo proyecto</button>
+        <button className="hbtn" onClick={()=>{ setSel(null); setView('training'); }}>{tr('training')}</button>
+        <div className="langtog">
+          <button className={'hbtn'+(lang==='es'?' gold':'')} onClick={()=>switchLang('es')}>ES</button>
+          <button className={'hbtn'+(lang==='en'?' gold':'')} onClick={()=>switchLang('en')}>EN</button>
+        </div>
+        <button className="hbtn" onClick={()=>setShowCfg(!showCfg)}>{tr('config')}</button>
+        <button className="hbtn" onClick={reload}>{tr('refresh')}</button>
+        <button className="hbtn gold" onClick={()=>{ setSel(null); setView('projects'); setShowNew(!showNew); }}>{tr('newProject')}</button>
       </header>
       <main>
         {showCfg && <div className="card">
-          <b>Configuración del backend</b>
+          <b>{tr('cfgTitle')}</b>
           <form className="add" onSubmit={e=>{e.preventDefault(); saveCfg();}}>
             <div className="row">
-              <div className="f" style={{flex:'2 1 320px'}}><label>URL del backend (Apps Script)</label>
+              <div className="f" style={{flex:'2 1 320px'}}><label>{tr('cfgUrl')}</label>
                 <input value={cfgUrl} onChange={e=>setCfgUrl(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" /></div>
-              <div className="f"><label>Token</label>
+              <div className="f"><label>{tr('cfgToken')}</label>
                 <input value={cfgTok} onChange={e=>setCfgTok(e.target.value)} /></div>
             </div>
-            <button className="btn">Guardar y recargar</button>
+            <button className="btn">{tr('cfgSave')}</button>
           </form>
         </div>}
-        {!CFG.url && <div className="banner">⚠️ El backend aún no está conectado: falta desplegar el Apps Script y pegar su URL en <b>Config</b>. La hoja “Faz Crm” ya existe con los proyectos cargados.</div>}
+        {!CFG.url && <div className="banner">{tr('bannerNoCfg')}<b>Config</b>{tr('bannerNoCfg2')}</div>}
         {error && <div className="err">⚠️ {error}</div>}
-        {!data && !error && <div className="spin">Cargando…</div>}
+        {!data && !error && <div className="spin">{tr('loading')}</div>}
 
-        {data && !selP && <>
+        {data && view==='training' && <>
+          <button className="back" onClick={()=>setView('projects')}>{tr('backProjects')}</button>
+          <h2>{tr('trainingTitle')}</h2>
+          <p className="muted" style={{marginTop:0}}>{tr('trainingSub')}</p>
+          {capDocs.length ? <table><thead><tr><th>{tr('doc')}</th><th>{tr('date')}</th><th>{tr('link')}</th></tr></thead>
+            <tbody>{capDocs.map(d=>(
+              <tr key={d.id}><td>{d.label}</td><td>{d.fecha||'—'}</td>
+                <td>{d.url ? <a href={d.url} target="_blank" rel="noreferrer">{tr('open')}</a> : '—'}</td></tr>
+            ))}</tbody></table> : <div className="empty">{tr('noTrainingDocs')}</div>}
+        </>}
+
+        {data && view!=='training' && !selP && <>
           <div className="stats">
-            <div className="stat"><div className="k">Contratos (pipeline)</div><div className="v">{money(totGen.contrato)}</div></div>
-            <div className="stat"><div className="k">Facturado</div><div className="v">{money(totGen.facturado)}</div></div>
-            <div className="stat"><div className="k">Cobrado</div><div className="v">{money(totGen.cobrado)}</div></div>
-            <div className="stat"><div className="k">Gastos + cuadrilla</div><div className="v">{money(totGen.gastos + totGen.cuadrilla)}</div></div>
-            <div className="stat"><div className="k">Margen</div><div className={'v'+(totGen.margen<0?' neg':'')}>{money(totGen.margen)}</div></div>
+            <div className="stat"><div className="k">{tr('stContracts')}</div><div className="v">{money(totGen.contrato)}</div></div>
+            <div className="stat"><div className="k">{tr('stInvoiced')}</div><div className="v">{money(totGen.facturado)}</div></div>
+            <div className="stat"><div className="k">{tr('stCollected')}</div><div className="v">{money(totGen.cobrado)}</div></div>
+            <div className="stat"><div className="k">{tr('stExpCrew')}</div><div className="v">{money(totGen.gastos + totGen.cuadrilla)}</div></div>
+            <div className="stat"><div className="k">{tr('stMargin')}</div><div className={'v'+(totGen.margen<0?' neg':'')}>{money(totGen.margen)}</div></div>
           </div>
 
-          {showNew && <div className="card"><b>Nuevo proyecto</b>
-            <AddForm submitLabel="Crear proyecto" onSubmit={async (vals)=>{
+          {showNew && <div className="card"><b>{tr('newProjectTitle')}</b>
+            <AddForm submitLabel={tr('createProject')} onSubmit={async (vals)=>{
               try{ await createRec('proyectos', vals); setShowNew(false); reload(); }
               catch(e){ setError(String(e.message||e)); } }} fields={[
-              {k:'nombre', label:'Nombre del proyecto', req:1, wide:1},
-              {k:'cliente', label:'Cliente / builder'},
-              {k:'direccion', label:'Dirección', wide:1},
-              {k:'tipoTrabajo', label:'Tipo de trabajo', def:'Framing — labor only'},
-              {k:'metodoCobro', label:'Método de cobro', wide:1},
-              {k:'montoContrato', label:'Monto del contrato', type:'number'},
-              {k:'estatus', label:'Estatus', type:'select', options:ESTATUS_PROY, def:'Cotizado'},
-              {k:'fechaInicio', label:'Fecha de inicio', type:'date'},
-              {k:'fechaCompromiso', label:'Fecha compromiso de entrega', type:'date'},
-              {k:'notas', label:'Notas', type:'textarea', wide:1},
+              {k:'nombre', label:tr('fProjectName'), req:1, wide:1},
+              {k:'cliente', label:tr('fClient')},
+              {k:'direccion', label:tr('fAddress'), wide:1},
+              {k:'tipoTrabajo', label:tr('fWorkType'), def:'Framing — labor only'},
+              {k:'metodoCobro', label:tr('fBilling'), wide:1},
+              {k:'montoContrato', label:tr('fContractAmt'), type:'number'},
+              {k:'estatus', label:tr('fStatus'), type:'select', options:ESTATUS_PROY, def:'Cotizado'},
+              {k:'fechaInicio', label:tr('fStart'), type:'date'},
+              {k:'fechaCompromiso', label:tr('fCommit'), type:'date'},
+              {k:'notas', label:tr('fNotes'), type:'textarea', wide:1},
             ]} />
           </div>}
 
           <table>
-            <thead><tr><th>Proyecto</th><th>Cliente</th><th>Estatus</th><th>Entrega</th><th className="num">Contrato</th>
-              <th className="num">Facturado</th><th className="num">Cobrado</th><th className="num">Por cobrar</th>
-              <th className="num">Gastos</th><th className="num">Cuadrilla</th><th className="num">Margen</th></tr></thead>
+            <thead><tr><th>{tr('thProject')}</th><th>{tr('thClient')}</th><th>{tr('thStatus')}</th><th>{tr('thDelivery')}</th><th className="num">{tr('thContract')}</th>
+              <th className="num">{tr('thInvoiced')}</th><th className="num">{tr('thCollected')}</th><th className="num">{tr('thReceivable')}</th>
+              <th className="num">{tr('thExpenses')}</th><th className="num">{tr('thCrew')}</th><th className="num">{tr('thMargin')}</th></tr></thead>
             <tbody>
               {totGen.rows.map(({p,t})=>(
                 <tr key={p.id} className="click" onClick={()=>setSel(p.id)}>
@@ -652,18 +791,18 @@ function App(){
                   <td className="num" style={{fontWeight:700, color:t.margen<0?'var(--warn)':'inherit'}}>{money(t.margen)}</td>
                 </tr>
               ))}
-              <tr className="tot"><td colSpan="4">Totales</td>
+              <tr className="tot"><td colSpan="4">{tr('totals')}</td>
                 <td className="num">{money(totGen.contrato)}</td><td className="num">{money(totGen.facturado)}</td>
                 <td className="num">{money(totGen.cobrado)}</td><td className="num">{money(totGen.facturado-totGen.cobrado)}</td>
                 <td className="num">{money(totGen.gastos)}</td><td className="num">{money(totGen.cuadrilla)}</td>
                 <td className="num">{money(totGen.margen)}</td></tr>
             </tbody>
           </table>
-          <p className="small muted">Margen = facturado − gastos − pagos a cuadrilla. Toca un proyecto para ver draws, gastos, pagos y documentos.</p>
+          <p className="small muted">{tr('footerNote')}</p>
         </>}
 
-        {data && selP && <>
-          <button className="back" onClick={()=>setSel(null)}>← Todos los proyectos</button>
+        {data && view!=='training' && selP && <>
+          <button className="back" onClick={()=>setSel(null)}>{tr('backAll')}</button>
           <h2>{selP.nombre}</h2>
           <ProyectoDetalle p={selP} data={data} reload={reload} setError={setError} />
         </>}
