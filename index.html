@@ -14,7 +14,15 @@
   *{ box-sizing:border-box; }
   body{ margin:0; font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
   header{ background:var(--brand); color:#fff; padding:14px 20px; display:flex; align-items:center; gap:14px;
+          flex-wrap:wrap; row-gap:10px;
           border-bottom:3px solid var(--gold); position:sticky; top:0; z-index:5; }
+  @media (max-width:680px){
+    header{ padding:10px 12px; gap:8px; }
+    header .logo{ padding:4px 8px; }
+    header .logo img{ height:32px; }
+    .hbtn{ padding:6px 9px; font-size:12px; }
+    .langtog .hbtn{ padding:6px 8px; }
+  }
   header h1{ font-size:19px; margin:0; font-weight:700; letter-spacing:.3px; }
   header .sub{ font-size:12px; opacity:.75; }
   header .logo{ background:#fff; border-radius:10px; padding:5px 12px; display:flex; align-items:center; flex:none; }
