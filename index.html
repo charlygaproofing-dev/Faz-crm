@@ -101,46 +101,47 @@
          border-radius:9px; font-size:13.5px; font-weight:700; cursor:pointer; }
   .vtab.on{ background:var(--brand); color:#fff; border-color:var(--brand); }
   .rep-head{ border-top:4px solid var(--gold); }
-  /* ===== BULLCORE con el lenguaje visual del Gap Crm (scoped a .bcgap:
-     crema #F6F4EF, tinta #242220, óxido #B5451C, Oswald + Inter) ===== */
-  .bcgap{ font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:#F6F4EF; color:#242220;
-          border:1px solid #DEDBD1; border-radius:12px; padding:18px; margin-bottom:10px; }
-  .bcgap h2,.bcgap h3{ font-family:'Oswald',sans-serif; color:#242220; letter-spacing:.2px; }
-  .bcgap .bchead{ border-bottom:3px solid #B5451C; padding-bottom:10px; margin-bottom:14px; }
+  /* ===== BULLCORE con la estructura del Gap Crm pero con SU identidad
+     (scoped a .bcgap: navy #0F2B4C primario, naranja #F26522 de acento,
+     Oswald + Inter). El resto de Faz no se toca. ===== */
+  .bcgap{ font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:#F4F7FB; color:#0F2B4C;
+          border:1px solid #D7DEE8; border-radius:12px; padding:18px; margin-bottom:10px; }
+  .bcgap h2,.bcgap h3{ font-family:'Oswald',sans-serif; color:#0F2B4C; letter-spacing:.2px; }
+  .bcgap .bchead{ border-bottom:3px solid #F26522; padding-bottom:10px; margin-bottom:14px; }
   .bcgap .bctitle{ font-family:'Oswald',sans-serif; font-size:24px; font-weight:600; }
-  .bcgap .bctitle span{ color:#B5451C; }
-  .bcgap .bcsub{ font-size:12px; color:#6F6C63; text-transform:uppercase; letter-spacing:.05em; margin-top:3px; }
-  .bcgap .vtab{ background:#fff; border:1px solid #DEDBD1; color:#6F6C63; padding:7px 12px; border-radius:6px;
+  .bcgap .bctitle span{ color:#F26522; }
+  .bcgap .bcsub{ font-size:12px; color:#5D6E82; text-transform:uppercase; letter-spacing:.05em; margin-top:3px; }
+  .bcgap .vtab{ background:#fff; border:1px solid #D7DEE8; color:#5D6E82; padding:7px 12px; border-radius:6px;
                 font-size:12.5px; font-weight:600; }
-  .bcgap .vtab.on{ background:#FAECE7; border-color:#B5451C; color:#7A2D11; }
-  .bcgap .stat{ border-color:#DEDBD1; border-radius:10px; padding:14px 16px; }
-  .bcgap .stat .k{ color:#6F6C63; }
+  .bcgap .vtab.on{ background:#0F2B4C; border-color:#0F2B4C; color:#fff; }
+  .bcgap .stat{ border-color:#D7DEE8; border-radius:10px; padding:14px 16px; }
+  .bcgap .stat .k{ color:#5D6E82; }
   .bcgap .stat .v{ font-family:'Oswald',sans-serif; font-size:24px; font-weight:500; margin-top:2px; }
-  .bcgap table{ border-color:#DEDBD1; border-radius:8px; font-size:13px; }
-  .bcgap th{ background:#fff; color:#6F6C63; border-bottom:2px solid #242220; font-size:10.5px; padding:8px 10px; }
+  .bcgap table{ border-color:#D7DEE8; border-radius:8px; font-size:13px; }
+  .bcgap th{ background:#fff; color:#5D6E82; border-bottom:2px solid #0F2B4C; font-size:10.5px; padding:8px 10px; }
   .bcgap th.sortable{ cursor:pointer; user-select:none; }
-  .bcgap td{ border-bottom:1px solid #EBE8DF; padding:8px 10px; }
-  .bcgap tr.click:hover td{ background:#FAF9F5; }
-  .bcgap .chip{ background:#EDEBE3; color:#444441; }
+  .bcgap td{ border-bottom:1px solid #E4EAF1; padding:8px 10px; }
+  .bcgap tr.click:hover td{ background:#EDF3FA; }
+  .bcgap .chip{ background:#E7EDF4; color:#33475E; }
   .bcgap .chip.closed{ background:#ececec; color:#666; }
-  .bcgap .btn{ background:#B5451C; border-radius:6px; }
-  .bcgap .btn:hover{ background:#7A2D11; }
-  .bcgap .card{ border-color:#DEDBD1; border-radius:10px; }
-  .bcgap .grid b{ color:#6F6C63; }
-  .bcgap .back{ color:#B5451C; }
-  .bcgap a{ color:#B5451C; }
+  .bcgap .btn{ background:#F26522; border-radius:6px; }
+  .bcgap .btn:hover{ background:#C24E0E; }
+  .bcgap .card{ border-color:#D7DEE8; border-radius:10px; }
+  .bcgap .grid b{ color:#5D6E82; }
+  .bcgap .back{ color:#F26522; }
+  .bcgap a{ color:#F26522; }
   .bcgap .sumbar{ display:flex; gap:8px 26px; flex-wrap:wrap; align-items:center;
-    background:#242220; color:#F6F4EF; padding:12px 16px; border-radius:6px; margin-bottom:14px; }
-  .bcgap .sumbar .lab{ font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#B9B5A8; }
+    background:#0F2B4C; color:#F4F7FB; padding:12px 16px; border-radius:6px; margin-bottom:14px; }
+  .bcgap .sumbar .lab{ font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#A9BCD4; }
   .bcgap .sumbar .big{ font-size:17px; font-weight:700; }
-  .bcgap form.add{ background:#fff; border:1px dashed #DEDBD1; border-radius:8px; }
-  .bcgap form.add input,.bcgap form.add select,.bcgap form.add textarea{ border-color:#DEDBD1; border-radius:4px; }
-  .bcgap form.add input:focus,.bcgap form.add select:focus,.bcgap form.add textarea:focus{ outline:2px solid #B5451C; outline-offset:1px; }
+  .bcgap form.add{ background:#fff; border:1px dashed #D7DEE8; border-radius:8px; }
+  .bcgap form.add input,.bcgap form.add select,.bcgap form.add textarea{ border-color:#D7DEE8; border-radius:4px; }
+  .bcgap form.add input:focus,.bcgap form.add select:focus,.bcgap form.add textarea:focus{ outline:2px solid #F26522; outline-offset:1px; }
   .bcgap .filterbar input[type="text"],.bcgap .filterbar select{ padding:8px 10px; font-size:13.5px;
-    border:1px solid #DEDBD1; border-radius:4px; background:#fff; color:#242220; }
-  .bcgap .filterbar input[type="text"]:focus,.bcgap .filterbar select:focus{ outline:2px solid #B5451C; outline-offset:1px; }
+    border:1px solid #D7DEE8; border-radius:4px; background:#fff; color:#0F2B4C; }
+  .bcgap .filterbar input[type="text"]:focus,.bcgap .filterbar select:focus{ outline:2px solid #F26522; outline-offset:1px; }
   .bcgap .sump p{ margin:3px 0; font-size:13.5px; }
-  .bcgap .empty{ border-color:#DEDBD1; border-radius:8px; }
+  .bcgap .empty{ border-color:#D7DEE8; border-radius:8px; }
   @media (max-width:680px){ .bcgap{ padding:12px; } }
   @media print{
     header, .noprint, .back, form.add, .vtabs{ display:none !important; }
@@ -329,6 +330,9 @@ en: {
 }};
 let LANG = localStorage.getItem('faz_lang') || 'es';
 function tr(k){ return (STR[LANG] && STR[LANG][k]) || STR.es[k] || k; }
+/* Bullcore va SIEMPRE en inglés (pedido JC 2026-12-17): sus textos NO
+   dependen del toggle ES|EN, que solo aplica a las vistas de Faz. */
+function trBC(k){ return STR.en[k] || STR.es[k] || k; }
 
 const ESTATUS_PROY = ['Cotizado','En curso','Facturado','Cerrado'];
 /* Etapas del Gap Crm para los jobs de Bullcore (mismo pipeline y mismos
@@ -349,9 +353,9 @@ const BC_STAGE_GROUP = {
   'Final Walkthrough':'production','Invoiced':'production','Paid / Closed Won':'won',
   'Closed':'won','Lost / Dead':'lost' };
 const BC_GROUP_COLORS = {
-  lead:{ bg:'#EDEBE3', text:'#444441', dot:'#888780' },
+  lead:{ bg:'#E7EDF4', text:'#33475E', dot:'#7C8DA6' },
   signed:{ bg:'#E6F1FB', text:'#0C447C', dot:'#378ADD' },
-  claim:{ bg:'#FAEEDA', text:'#633806', dot:'#BA7517' },
+  claim:{ bg:'#FDEEE3', text:'#8A4A0B', dot:'#F26522' },
   production:{ bg:'#E1F5EE', text:'#085041', dot:'#0F6E56' },
   won:{ bg:'#EAF3DE', text:'#27500A', dot:'#3B6D11' },
   lost:{ bg:'#FCEBEB', text:'#791F1F', dot:'#A32D2D' } };
@@ -675,7 +679,7 @@ function InformeFinanciero({ p, data, reload, setError }){
   );
 }
 
-function AddForm({ fields, onSubmit, submitLabel }){
+function AddForm({ fields, onSubmit, submitLabel, trf }){
   const [vals, setVals] = useState({});
   const [busy, setBusy] = useState(false);
   const set = (k,v)=>setVals(prev=>({...prev,[k]:v}));
@@ -698,7 +702,7 @@ function AddForm({ fields, onSubmit, submitLabel }){
           </div>
         ))}
       </div>
-      <button className="btn" disabled={busy}>{busy?tr('saving'):(submitLabel||tr('add'))}</button>
+      <button className="btn" disabled={busy}>{busy?(trf||tr)('saving'):(submitLabel||(trf||tr)('add'))}</button>
     </form>
   );
 }
@@ -866,71 +870,71 @@ function BullcoreJobDetalle({ job, mants, liqs, documentos, reloadBullcore, relo
     catch(e){ setError(String(e.message||e)); } };
 
   const editFields = [
-    {k:'propertyAddress', label:tr('dAddress'), wide:1},
-    {k:'phone', label:tr('thPhone')},
-    {k:'email', label:tr('thEmail')},
-    {k:'leadSource', label:tr('fLeadSource')},
-    {k:'salesRep', label:tr('fRep')},
-    {k:'jobType', label:tr('thJobType')},
-    {k:'insuranceCarrier', label:tr('thCarrier')},
-    {k:'claimNum', label:tr('thClaim')},
-    {k:'settlement', label:tr('thSettlement')},
-    {k:'deductible', label:tr('fDeductible')},
-    {k:'recoverableDepreciation', label:tr('fRecDep')},
-    {k:'materialCost', label:tr('fMaterialCost')},
-    {k:'laborCost', label:tr('fLaborCost')},
-    {k:'inspectionDateTime', label:tr('fInspection')},
-    {k:'installDate', label:tr('fInstall'), type:'date'},
-    {k:'nextMaintenanceDate', label:tr('fNextMaint'), type:'date'},
+    {k:'propertyAddress', label:trBC('dAddress'), wide:1},
+    {k:'phone', label:trBC('thPhone')},
+    {k:'email', label:trBC('thEmail')},
+    {k:'leadSource', label:trBC('fLeadSource')},
+    {k:'salesRep', label:trBC('fRep')},
+    {k:'jobType', label:trBC('thJobType')},
+    {k:'insuranceCarrier', label:trBC('thCarrier')},
+    {k:'claimNum', label:trBC('thClaim')},
+    {k:'settlement', label:trBC('thSettlement')},
+    {k:'deductible', label:trBC('fDeductible')},
+    {k:'recoverableDepreciation', label:trBC('fRecDep')},
+    {k:'materialCost', label:trBC('fMaterialCost')},
+    {k:'laborCost', label:trBC('fLaborCost')},
+    {k:'inspectionDateTime', label:trBC('fInspection')},
+    {k:'installDate', label:trBC('fInstall'), type:'date'},
+    {k:'nextMaintenanceDate', label:trBC('fNextMaint'), type:'date'},
   ];
 
   return (
     <div>
-      <button className="back" onClick={onBack}>{tr('bcBackJobs')}</button>
+      <button className="back" onClick={onBack}>{trBC('bcBackJobs')}</button>
       <h2 style={{marginTop:0}}>{job.customerName} <span className="muted small">{job.id}</span></h2>
 
       {/* Resumen tipo Gap Crm: líneas con etiqueta en negrita y links útiles */}
       <div className="card sump">
-        <p><b>{tr('thCustomer')}:</b> {job.customerName||'—'}</p>
-        <p><b>{tr('dAddress')}:</b> {job.propertyAddress
+        <p><b>{trBC('thCustomer')}:</b> {job.customerName||'—'}</p>
+        <p><b>{trBC('dAddress')}:</b> {job.propertyAddress
           ? <a href={mapsUrl} target="_blank" rel="noreferrer">{job.propertyAddress}</a> : '—'}</p>
-        <p><b>{tr('thPhone')}:</b> {job.phone
+        <p><b>{trBC('thPhone')}:</b> {job.phone
           ? <a href={'tel:' + String(job.phone).replace(/[^0-9+]/g,'')}>{job.phone}</a> : '—'}
-          {' · '}<b>{tr('thEmail')}:</b> {job.email
+          {' · '}<b>{trBC('thEmail')}:</b> {job.email
           ? <a href={'mailto:' + job.email}>{job.email}</a> : '—'}</p>
-        <p><b>{tr('fRep')}:</b> {job.salesRep||'—'}</p>
-        <p><b>{tr('bcDateEntered')}:</b> {job.dateEntered||'—'}
-          {' · '}<b>{tr('bcLastUpdated')}:</b> {job.lastUpdated||'—'}</p>
-        <p><b>{tr('thJobType')}:</b> {job.jobType||'—'}</p>
+        <p><b>{trBC('fRep')}:</b> {job.salesRep||'—'}</p>
+        <p><b>{trBC('bcDateEntered')}:</b> {job.dateEntered||'—'}
+          {' · '}<b>{trBC('bcLastUpdated')}:</b> {job.lastUpdated||'—'}</p>
+        <p><b>{trBC('thJobType')}:</b> {job.jobType||'—'}</p>
         {(job.insuranceCarrier || job.claimNum) &&
-          <p><b>{tr('thCarrier')}:</b> {job.insuranceCarrier||'—'}
-            {' · '}<b>{tr('thClaim')}:</b> {job.claimNum||'—'}</p>}
-        <p><b>{tr('thStage')}:</b> <BcStageChip stage={job.stage} />
-          {bcIsClosed(job) ? <> <span className="chip closed">{tr('bcClosedTag')}</span></> : null}</p>
+          <p><b>{trBC('thCarrier')}:</b> {job.insuranceCarrier||'—'}
+            {' · '}<b>{trBC('thClaim')}:</b> {job.claimNum||'—'}</p>}
+        <p><b>{trBC('thStage')}:</b> <BcStageChip stage={job.stage} />
+          {bcIsClosed(job) ? <> <span className="chip closed">{trBC('bcClosedTag')}</span></> : null}</p>
       </div>
 
       {/* Resumen financiero: settlement del job + liquidación 50/50 ligada */}
-      <h3>{tr('bcFinSum')}</h3>
+      <h3>{trBC('bcFinSum')}</h3>
       <div className="stats">
-        <div className="stat"><div className="k">{tr('thSettlement')}</div><div className="v">{bcMoneyOrDash(job.settlement)}</div></div>
-        <div className="stat"><div className="k">{tr('fDeductible')}</div><div className="v">{bcMoneyOrDash(job.deductible)}</div></div>
-        <div className="stat"><div className="k">{tr('fRecDep')}</div><div className="v">{bcMoneyOrDash(job.recoverableDepreciation)}</div></div>
+        <div className="stat"><div className="k">{trBC('thSettlement')}</div><div className="v">{bcMoneyOrDash(job.settlement)}</div></div>
+        <div className="stat"><div className="k">{trBC('fDeductible')}</div><div className="v">{bcMoneyOrDash(job.deductible)}</div></div>
+        <div className="stat"><div className="k">{trBC('fRecDep')}</div><div className="v">{bcMoneyOrDash(job.recoverableDepreciation)}</div></div>
       </div>
       <div className="sumbar">
-        <div><div className="lab">{tr('bcLinkedLiqs')} · {tr('thIncome')}</div><div className="big">{money(lInc)}</div></div>
-        <div><div className="lab">{tr('thNetProfit')}</div><div className="big">{money(lNet)}</div></div>
-        <div><div className="lab">{tr('bcShareB')}</div><div className="big">{money(lBcS)}</div></div>
-        <div><div className="lab">{tr('bcShareF')}</div><div className="big">{money(lFzS)}</div></div>
+        <div><div className="lab">{trBC('bcLinkedLiqs')} · {trBC('thIncome')}</div><div className="big">{money(lInc)}</div></div>
+        <div><div className="lab">{trBC('thNetProfit')}</div><div className="big">{money(lNet)}</div></div>
+        <div><div className="lab">{trBC('bcShareB')}</div><div className="big">{money(lBcS)}</div></div>
+        <div><div className="lab">{trBC('bcShareF')}</div><div className="big">{money(lFzS)}</div></div>
       </div>
 
-      <h3>{tr('bcEditJob')}</h3>
+      <h3>{trBC('bcEditJob')}</h3>
       <form className="add" onSubmit={e=>{ e.preventDefault(); upd({ ...f }); }}>
         <div className="row">
-          <div className="f"><label>{tr('thStage')}</label>
+          <div className="f"><label>{trBC('thStage')}</label>
             <select value={f.stage} onChange={e=>set('stage', e.target.value)}>
               {stageOptions.map(s=><option key={s} value={s}>{s}</option>)}
             </select></div>
-          <div className="f"><label>{tr('fClosed')}</label>
+          <div className="f"><label>{trBC('fClosed')}</label>
             <select value={f.closed} onChange={e=>set('closed', e.target.value)}>
               <option value="No">No</option><option value="Yes">Yes</option>
             </select></div>
@@ -941,45 +945,45 @@ function BullcoreJobDetalle({ job, mants, liqs, documentos, reloadBullcore, relo
             </div>
           ))}
         </div>
-        <button className="btn" disabled={busy}>{busy?tr('saving'):tr('bcSave')}</button>
+        <button className="btn" disabled={busy}>{busy?trBC('saving'):trBC('bcSave')}</button>
       </form>
 
-      <h3>{tr('thNotes')}</h3>
+      <h3>{trBC('thNotes')}</h3>
       <form className="add" onSubmit={e=>{ e.preventDefault(); upd({ notes: notesTxt }); }}>
         <div className="row"><div className="f" style={{flex:'1 1 100%'}}>
           <textarea value={notesTxt} onChange={e=>setNotesTxt(e.target.value)} rows="4" />
         </div></div>
-        <button className="btn" disabled={busy}>{busy?tr('saving'):tr('bcSaveNotes')}</button>
+        <button className="btn" disabled={busy}>{busy?trBC('saving'):trBC('bcSaveNotes')}</button>
       </form>
 
-      <h3>{tr('secDocs')}</h3>
-      {docs.length ? <table><thead><tr><th>{tr('doc')}</th><th>{tr('date')}</th><th>{tr('link')}</th></tr></thead>
+      <h3>{trBC('secDocs')}</h3>
+      {docs.length ? <table><thead><tr><th>{trBC('doc')}</th><th>{trBC('date')}</th><th>{trBC('link')}</th></tr></thead>
         <tbody>{docs.map(d=>(
           <tr key={d.id}><td>{d.label}</td><td>{d.fecha||'—'}</td>
-            <td>{d.url ? <a href={d.url} target="_blank" rel="noreferrer">{tr('open')}</a> : '—'}</td></tr>
-        ))}</tbody></table> : <div className="empty">{tr('noDocs')}</div>}
-      <AddForm submitLabel={tr('addDoc')} onSubmit={addDoc} fields={[
-        {k:'label', label:tr('fDocName'), req:1, wide:1},
-        {k:'url', label:tr('fDocUrl'), wide:1},
-        {k:'fecha', label:tr('fDate'), type:'date', def:today()},
+            <td>{d.url ? <a href={d.url} target="_blank" rel="noreferrer">{trBC('open')}</a> : '—'}</td></tr>
+        ))}</tbody></table> : <div className="empty">{trBC('noDocs')}</div>}
+      <AddForm trf={trBC} submitLabel={trBC('addDoc')} onSubmit={addDoc} fields={[
+        {k:'label', label:trBC('fDocName'), req:1, wide:1},
+        {k:'url', label:trBC('fDocUrl'), wide:1},
+        {k:'fecha', label:trBC('fDate'), type:'date', def:today()},
       ]} />
 
-      <h3>{tr('bcLinkedMants')}</h3>
-      {jm.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thMaintType')}</th><th>{tr('thSched')}</th><th>{tr('thCompleted')}</th><th>{tr('thStatus')}</th><th>{tr('thNotes')}</th></tr></thead>
+      <h3>{trBC('bcLinkedMants')}</h3>
+      {jm.length ? <table><thead><tr><th>{trBC('thId')}</th><th>{trBC('thMaintType')}</th><th>{trBC('thSched')}</th><th>{trBC('thCompleted')}</th><th>{trBC('thStatus')}</th><th>{trBC('thNotes')}</th></tr></thead>
         <tbody>{jm.map(m=>(
           <tr key={m.id}><td>{m.id}</td><td>{m.maintenanceType||'—'}</td><td>{m.scheduledDate||'—'}</td>
             <td>{m.completedDate||'—'}</td><td>{m.status||'—'}</td><td>{m.notes||'—'}</td></tr>
-        ))}</tbody></table> : <div className="empty">{tr('bcNoLinkedMants')}</div>}
-      <AddForm submitLabel={tr('bcAddMant')} onSubmit={addMant} fields={[
-        {k:'maintenanceType', label:tr('fMaintType')},
-        {k:'scheduledDate', label:tr('fSchedDate'), type:'date'},
-        {k:'completedDate', label:tr('fCompDate'), type:'date'},
-        {k:'status', label:tr('thStatus'), type:'select', options:['Programado','Pendiente','Completado','Cancelado'], def:'Programado'},
-        {k:'notes', label:tr('thNotes'), type:'textarea', wide:1},
+        ))}</tbody></table> : <div className="empty">{trBC('bcNoLinkedMants')}</div>}
+      <AddForm trf={trBC} submitLabel={trBC('bcAddMant')} onSubmit={addMant} fields={[
+        {k:'maintenanceType', label:trBC('fMaintType')},
+        {k:'scheduledDate', label:trBC('fSchedDate'), type:'date'},
+        {k:'completedDate', label:trBC('fCompDate'), type:'date'},
+        {k:'status', label:trBC('thStatus'), type:'select', options:['Scheduled','Pending','Completed','Canceled'], def:'Scheduled'},
+        {k:'notes', label:trBC('thNotes'), type:'textarea', wide:1},
       ]} />
 
-      <h3>{tr('bcLinkedLiqs')}</h3>
-      {jl.length ? <table><thead><tr><th>{tr('thId')}</th><th className="num">{tr('thIncome')}</th><th className="num">{tr('thMaterial')}</th><th className="num">{tr('thLabor')}</th><th className="num">{tr('thOtherCosts')}</th><th className="num">{tr('thNetProfit')}</th><th className="num">{tr('thBcShare')}</th><th className="num">{tr('thFazShare')}</th><th>{tr('thStatus')}</th><th>{tr('date')}</th></tr></thead>
+      <h3>{trBC('bcLinkedLiqs')}</h3>
+      {jl.length ? <table><thead><tr><th>{trBC('thId')}</th><th className="num">{trBC('thIncome')}</th><th className="num">{trBC('thMaterial')}</th><th className="num">{trBC('thLabor')}</th><th className="num">{trBC('thOtherCosts')}</th><th className="num">{trBC('thNetProfit')}</th><th className="num">{trBC('thBcShare')}</th><th className="num">{trBC('thFazShare')}</th><th>{trBC('thStatus')}</th><th>{trBC('date')}</th></tr></thead>
         <tbody>{jl.map(l=>(
           <tr key={l.id}><td>{l.id}</td>
             <td className="num">{money(l.totalIncome)}</td><td className="num">{money(l.materialCost)}</td>
@@ -987,11 +991,11 @@ function BullcoreJobDetalle({ job, mants, liqs, documentos, reloadBullcore, relo
             <td className="num">{money(l.netProfit)}</td><td className="num">{money(l.bullcoreShare)}</td>
             <td className="num">{money(l.fazShare)}</td><td>{l.status||'—'}</td><td>{l.date||'—'}</td></tr>
         ))}
-        <tr className="tot"><td>{tr('totals')}</td>
+        <tr className="tot"><td>{trBC('totals')}</td>
           <td className="num">{money(lInc)}</td><td></td><td></td><td></td>
           <td className="num">{money(lNet)}</td><td className="num">{money(lBcS)}</td>
           <td className="num">{money(lFzS)}</td><td></td><td></td></tr></tbody></table>
-        : <div className="empty">{tr('bcNoLinkedLiqs')}</div>}
+        : <div className="empty">{trBC('bcNoLinkedLiqs')}</div>}
     </div>
   );
 }
@@ -1059,30 +1063,30 @@ function BullcoreView({ bdata, reloadBullcore, setError, documentos, reloadDocs 
     { stage:'New Lead', closed:'No', dateEntered: today(), ...vals });
 
   const jobCols = [
-    {k:'id', label:tr('thId')},
-    {k:'customerName', label:tr('thCustomer')},
-    {k:'stage', label:tr('thStage')},
-    {k:'salesRep', label:tr('fRep')},
-    {k:'jobType', label:tr('thJobType')},
-    {k:'settlement', label:tr('thSettlement'), num:1},
-    {k:'lastUpdated', label:tr('bcLastUpdated')},
-    {k:'nextMaintenanceDate', label:tr('thNextMaint')},
+    {k:'id', label:trBC('thId')},
+    {k:'customerName', label:trBC('thCustomer')},
+    {k:'stage', label:trBC('thStage')},
+    {k:'salesRep', label:trBC('fRep')},
+    {k:'jobType', label:trBC('thJobType')},
+    {k:'settlement', label:trBC('thSettlement'), num:1},
+    {k:'lastUpdated', label:trBC('bcLastUpdated')},
+    {k:'nextMaintenanceDate', label:trBC('thNextMaint')},
   ];
 
   return (
     <div className="bcgap">
       <div className="bchead">
         <div className="bctitle">BULLCORE <span>GROUP</span></div>
-        <div className="bcsub">{tr('bcTitle')}</div>
+        <div className="bcsub">{trBC('bcTitle')}</div>
       </div>
-      <p className="muted" style={{marginTop:0}}>{tr('bcSub')}</p>
+      <p className="muted" style={{marginTop:0}}>{trBC('bcSub')}</p>
       <div className="vtabs noprint">
-        <button className={'vtab'+(btab==='jobs'?' on':'')} onClick={()=>setBtab('jobs')}>{tr('bcTabJobs')}</button>
-        <button className={'vtab'+(btab==='mants'?' on':'')} onClick={()=>setBtab('mants')}>{tr('bcTabMants')}</button>
-        <button className={'vtab'+(btab==='liqs'?' on':'')} onClick={()=>setBtab('liqs')}>{tr('bcTabLiqs')}</button>
-        <button className={'vtab'+(btab==='movs'?' on':'')} onClick={()=>setBtab('movs')}>{tr('bcTabMovs')}</button>
+        <button className={'vtab'+(btab==='jobs'?' on':'')} onClick={()=>setBtab('jobs')}>{trBC('bcTabJobs')}</button>
+        <button className={'vtab'+(btab==='mants'?' on':'')} onClick={()=>setBtab('mants')}>{trBC('bcTabMants')}</button>
+        <button className={'vtab'+(btab==='liqs'?' on':'')} onClick={()=>setBtab('liqs')}>{trBC('bcTabLiqs')}</button>
+        <button className={'vtab'+(btab==='movs'?' on':'')} onClick={()=>setBtab('movs')}>{trBC('bcTabMovs')}</button>
       </div>
-      {!bdata && <div className="spin">{tr('loading')}</div>}
+      {!bdata && <div className="spin">{trBC('loading')}</div>}
 
       {bdata && btab==='jobs' && (selJob ? (
         <BullcoreJobDetalle key={selJob.id} job={selJob} mants={mants} liqs={liqs}
@@ -1090,21 +1094,21 @@ function BullcoreView({ bdata, reloadBullcore, setError, documentos, reloadDocs 
           setError={setError} onBack={()=>setSelJobId(null)} />
       ) : <>
         <div className="stats">
-          <div className="stat"><div className="k">{tr('bcKpiJobs')}</div><div className="v">{jobs.length}</div></div>
-          <div className="stat"><div className="k">{tr('bcKpiOpen')}</div><div className="v">{openJobs.length}</div></div>
-          <div className="stat"><div className="k">{tr('bcKpiSettle')}</div><div className="v">{money(kpiSettle)}</div></div>
-          <div className="stat"><div className="k">{tr('bcKpiNetLiq')}</div><div className="v">{money(totNet)}</div></div>
+          <div className="stat"><div className="k">{trBC('bcKpiJobs')}</div><div className="v">{jobs.length}</div></div>
+          <div className="stat"><div className="k">{trBC('bcKpiOpen')}</div><div className="v">{openJobs.length}</div></div>
+          <div className="stat"><div className="k">{trBC('bcKpiSettle')}</div><div className="v">{money(kpiSettle)}</div></div>
+          <div className="stat"><div className="k">{trBC('bcKpiNetLiq')}</div><div className="v">{money(totNet)}</div></div>
         </div>
         <div className="filterbar">
-          <input type="text" placeholder={tr('bcSearchPh')} value={search} onChange={e=>setSearch(e.target.value)} />
+          <input type="text" placeholder={trBC('bcSearchPh')} value={search} onChange={e=>setSearch(e.target.value)} />
           <select value={repFilter} onChange={e=>setRepFilter(e.target.value)}>
-            <option value="ALL">{tr('bcAllReps')}</option>
+            <option value="ALL">{trBC('bcAllReps')}</option>
             {repsPresent.map(r=><option key={r} value={r}>{r}</option>)}
           </select>
-          <label><input type="checkbox" checked={showClosed} onChange={e=>setShowClosed(e.target.checked)} /> {tr('bcShowClosed')}</label>
+          <label><input type="checkbox" checked={showClosed} onChange={e=>setShowClosed(e.target.checked)} /> {trBC('bcShowClosed')}</label>
         </div>
         <div className="vtabs">
-          <button className={'vtab'+(stageFilter==='ALL'?' on':'')} onClick={()=>setStageFilter('ALL')}>{tr('bcAllStages')} ({baseFiltered.length})</button>
+          <button className={'vtab'+(stageFilter==='ALL'?' on':'')} onClick={()=>setStageFilter('ALL')}>{trBC('bcAllStages')} ({baseFiltered.length})</button>
           {stagesPresent.map(s=>(
             <button key={s||'__none'} className={'vtab'+(stageFilter===s?' on':'')} onClick={()=>setStageFilter(s)}>{s||'—'} ({stageCounts[s]||0})</button>
           ))}
@@ -1117,55 +1121,55 @@ function BullcoreView({ bdata, reloadBullcore, setError, documentos, reloadDocs 
           <tbody>{jobsFiltered.map(j=>(
             <tr key={j.id} className={'click'+(bcIsClosed(j)?' closedrow':'')} onClick={()=>setSelJobId(j.id)}>
               <td>{j.id}</td><td><b>{j.customerName}</b></td>
-              <td><BcStageChip stage={j.stage} />{bcIsClosed(j) ? <> <span className="chip closed">{tr('bcClosedTag')}</span></> : null}</td>
+              <td><BcStageChip stage={j.stage} />{bcIsClosed(j) ? <> <span className="chip closed">{trBC('bcClosedTag')}</span></> : null}</td>
               <td>{j.salesRep||'—'}</td><td>{j.jobType||'—'}</td>
               <td className="num">{bcMoneyOrDash(j.settlement)}</td>
               <td>{j.lastUpdated||'—'}</td>
               <td>{j.nextMaintenanceDate||'—'}</td></tr>
-          ))}</tbody></table> : <div className="empty">{jobs.length?tr('bcNoResults'):tr('bcNoJobs')}</div>}
-        <p className="small muted">{tr('bcClickHint')}</p>
-        <AddForm submitLabel={tr('bcAddJob')} onSubmit={addJob} fields={[
-          {k:'customerName', label:tr('thCustomer'), req:1, wide:1},
-          {k:'propertyAddress', label:tr('dAddress'), wide:1},
-          {k:'phone', label:tr('thPhone')},
-          {k:'email', label:tr('thEmail')},
-          {k:'salesRep', label:tr('fRep')},
-          {k:'insuranceCarrier', label:tr('thCarrier')},
-          {k:'claimNum', label:tr('thClaim')},
-          {k:'stage', label:tr('thStage'), type:'select', options:BC_STAGES, def:'New Lead'},
-          {k:'closed', label:tr('fClosed'), type:'select', options:['No','Yes'], def:'No'},
-          {k:'dateEntered', label:tr('bcDateEntered'), type:'date', def:today()},
-          {k:'notes', label:tr('thNotes'), type:'textarea', wide:1},
+          ))}</tbody></table> : <div className="empty">{jobs.length?trBC('bcNoResults'):trBC('bcNoJobs')}</div>}
+        <p className="small muted">{trBC('bcClickHint')}</p>
+        <AddForm trf={trBC} submitLabel={trBC('bcAddJob')} onSubmit={addJob} fields={[
+          {k:'customerName', label:trBC('thCustomer'), req:1, wide:1},
+          {k:'propertyAddress', label:trBC('dAddress'), wide:1},
+          {k:'phone', label:trBC('thPhone')},
+          {k:'email', label:trBC('thEmail')},
+          {k:'salesRep', label:trBC('fRep')},
+          {k:'insuranceCarrier', label:trBC('thCarrier')},
+          {k:'claimNum', label:trBC('thClaim')},
+          {k:'stage', label:trBC('thStage'), type:'select', options:BC_STAGES, def:'New Lead'},
+          {k:'closed', label:trBC('fClosed'), type:'select', options:['No','Yes'], def:'No'},
+          {k:'dateEntered', label:trBC('bcDateEntered'), type:'date', def:today()},
+          {k:'notes', label:trBC('thNotes'), type:'textarea', wide:1},
         ]} />
       </>)}
 
       {bdata && btab==='mants' && <>
-        {mants.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thJobId')}</th><th>{tr('thCustomer')}</th><th>{tr('dAddress')}</th><th>{tr('thMaintType')}</th><th>{tr('thSched')}</th><th>{tr('thCompleted')}</th><th>{tr('thStatus')}</th><th>{tr('thNotes')}</th></tr></thead>
+        {mants.length ? <table><thead><tr><th>{trBC('thId')}</th><th>{trBC('thJobId')}</th><th>{trBC('thCustomer')}</th><th>{trBC('dAddress')}</th><th>{trBC('thMaintType')}</th><th>{trBC('thSched')}</th><th>{trBC('thCompleted')}</th><th>{trBC('thStatus')}</th><th>{trBC('thNotes')}</th></tr></thead>
           <tbody>{mants.map(m=>(
             <tr key={m.id}><td>{m.id}</td><td>{m.jobId||'—'}</td><td><b>{m.customerName}</b></td><td>{m.propertyAddress||'—'}</td>
               <td>{m.maintenanceType||'—'}</td><td>{m.scheduledDate||'—'}</td><td>{m.completedDate||'—'}</td>
               <td>{m.status||'—'}</td><td>{m.notes||'—'}</td></tr>
-          ))}</tbody></table> : <div className="empty">{tr('bcNoMants')}</div>}
-        <AddForm submitLabel={tr('bcAddMant')} onSubmit={add('bullcoremantenimientos')} fields={[
-          {k:'jobId', label:tr('fJobId')},
-          {k:'customerName', label:tr('thCustomer'), req:1},
-          {k:'propertyAddress', label:tr('dAddress'), wide:1},
-          {k:'maintenanceType', label:tr('fMaintType')},
-          {k:'scheduledDate', label:tr('fSchedDate'), type:'date'},
-          {k:'completedDate', label:tr('fCompDate'), type:'date'},
-          {k:'status', label:tr('thStatus'), type:'select', options:['Programado','Pendiente','Completado','Cancelado'], def:'Programado'},
-          {k:'notes', label:tr('thNotes'), type:'textarea', wide:1},
+          ))}</tbody></table> : <div className="empty">{trBC('bcNoMants')}</div>}
+        <AddForm trf={trBC} submitLabel={trBC('bcAddMant')} onSubmit={add('bullcoremantenimientos')} fields={[
+          {k:'jobId', label:trBC('fJobId')},
+          {k:'customerName', label:trBC('thCustomer'), req:1},
+          {k:'propertyAddress', label:trBC('dAddress'), wide:1},
+          {k:'maintenanceType', label:trBC('fMaintType')},
+          {k:'scheduledDate', label:trBC('fSchedDate'), type:'date'},
+          {k:'completedDate', label:trBC('fCompDate'), type:'date'},
+          {k:'status', label:trBC('thStatus'), type:'select', options:['Scheduled','Pending','Completed','Canceled'], def:'Scheduled'},
+          {k:'notes', label:trBC('thNotes'), type:'textarea', wide:1},
         ]} />
       </>}
 
       {bdata && btab==='liqs' && <>
         <div className="stats">
-          <div className="stat"><div className="k">{tr('bcTotIncome')}</div><div className="v">{money(totInc)}</div></div>
-          <div className="stat"><div className="k">{tr('bcTotNet')}</div><div className="v">{money(totNet)}</div></div>
-          <div className="stat"><div className="k">{tr('bcShareB')}</div><div className="v">{money(totNet/2)}</div></div>
-          <div className="stat"><div className="k">{tr('bcShareF')}</div><div className="v">{money(totNet/2)}</div></div>
+          <div className="stat"><div className="k">{trBC('bcTotIncome')}</div><div className="v">{money(totInc)}</div></div>
+          <div className="stat"><div className="k">{trBC('bcTotNet')}</div><div className="v">{money(totNet)}</div></div>
+          <div className="stat"><div className="k">{trBC('bcShareB')}</div><div className="v">{money(totNet/2)}</div></div>
+          <div className="stat"><div className="k">{trBC('bcShareF')}</div><div className="v">{money(totNet/2)}</div></div>
         </div>
-        {liqs.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thJobId')}</th><th>{tr('thCustomer')}</th><th className="num">{tr('thIncome')}</th><th className="num">{tr('thMaterial')}</th><th className="num">{tr('thLabor')}</th><th className="num">{tr('thOtherCosts')}</th><th className="num">{tr('thNetProfit')}</th><th className="num">{tr('thBcShare')}</th><th className="num">{tr('thFazShare')}</th><th>{tr('thStatus')}</th><th>{tr('date')}</th></tr></thead>
+        {liqs.length ? <table><thead><tr><th>{trBC('thId')}</th><th>{trBC('thJobId')}</th><th>{trBC('thCustomer')}</th><th className="num">{trBC('thIncome')}</th><th className="num">{trBC('thMaterial')}</th><th className="num">{trBC('thLabor')}</th><th className="num">{trBC('thOtherCosts')}</th><th className="num">{trBC('thNetProfit')}</th><th className="num">{trBC('thBcShare')}</th><th className="num">{trBC('thFazShare')}</th><th>{trBC('thStatus')}</th><th>{trBC('date')}</th></tr></thead>
           <tbody>{liqs.map(l=>(
             <tr key={l.id}><td>{l.id}</td><td>{l.jobId||'—'}</td><td><b>{l.customerName}</b></td>
               <td className="num">{money(l.totalIncome)}</td><td className="num">{money(l.materialCost)}</td>
@@ -1173,46 +1177,46 @@ function BullcoreView({ bdata, reloadBullcore, setError, documentos, reloadDocs 
               <td className="num">{money(l.netProfit)}</td><td className="num">{money(l.bullcoreShare)}</td>
               <td className="num">{money(l.fazShare)}</td><td>{l.status||'—'}</td><td>{l.date||'—'}</td></tr>
           ))}
-          <tr className="tot"><td colSpan="3">{tr('totals')}</td>
+          <tr className="tot"><td colSpan="3">{trBC('totals')}</td>
             <td className="num">{money(totInc)}</td><td className="num">{money(totMat)}</td>
             <td className="num">{money(totLab)}</td><td className="num">{money(totOth)}</td>
             <td className="num">{money(totNet)}</td><td className="num">{money(totBcS)}</td>
             <td className="num">{money(totFzS)}</td><td></td><td></td></tr></tbody></table>
-          : <div className="empty">{tr('bcNoLiqs')}</div>}
-        <AddForm submitLabel={tr('bcAddLiq')} onSubmit={add('bullcoreliquidaciones')} fields={[
-          {k:'jobId', label:tr('fJobId')},
-          {k:'customerName', label:tr('thCustomer'), req:1},
-          {k:'totalIncome', label:tr('fIncome'), type:'number'},
-          {k:'materialCost', label:tr('fMaterialCost'), type:'number'},
-          {k:'laborCost', label:tr('fLaborCost'), type:'number'},
-          {k:'otherCosts', label:tr('fOtherCosts'), type:'number'},
-          {k:'netProfit', label:tr('fNetProfit'), type:'number'},
-          {k:'bullcoreShare', label:tr('fBcShare'), type:'number'},
-          {k:'fazShare', label:tr('fFazShare'), type:'number'},
-          {k:'status', label:tr('thStatus')},
-          {k:'date', label:tr('fDate'), type:'date', def:today()},
+          : <div className="empty">{trBC('bcNoLiqs')}</div>}
+        <AddForm trf={trBC} submitLabel={trBC('bcAddLiq')} onSubmit={add('bullcoreliquidaciones')} fields={[
+          {k:'jobId', label:trBC('fJobId')},
+          {k:'customerName', label:trBC('thCustomer'), req:1},
+          {k:'totalIncome', label:trBC('fIncome'), type:'number'},
+          {k:'materialCost', label:trBC('fMaterialCost'), type:'number'},
+          {k:'laborCost', label:trBC('fLaborCost'), type:'number'},
+          {k:'otherCosts', label:trBC('fOtherCosts'), type:'number'},
+          {k:'netProfit', label:trBC('fNetProfit'), type:'number'},
+          {k:'bullcoreShare', label:trBC('fBcShare'), type:'number'},
+          {k:'fazShare', label:trBC('fFazShare'), type:'number'},
+          {k:'status', label:trBC('thStatus')},
+          {k:'date', label:trBC('fDate'), type:'date', def:today()},
         ]} />
       </>}
 
       {bdata && btab==='movs' && <>
         <div className="stats">
-          <div className="stat"><div className="k">{tr('bcTabMovs')}</div><div className="v">{movs.length}</div></div>
-          <div className="stat"><div className="k">{tr('bcMovTotal')}</div><div className="v">{money(totMovs)}</div></div>
+          <div className="stat"><div className="k">{trBC('bcTabMovs')}</div><div className="v">{movs.length}</div></div>
+          <div className="stat"><div className="k">{trBC('bcMovTotal')}</div><div className="v">{money(totMovs)}</div></div>
         </div>
-        {movs.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('date')}</th><th>{tr('thConcept')}</th><th className="num">{tr('thAmount')}</th><th>{tr('thAportado')}</th><th>{tr('thNotes')}</th></tr></thead>
+        {movs.length ? <table><thead><tr><th>{trBC('thId')}</th><th>{trBC('date')}</th><th>{trBC('thConcept')}</th><th className="num">{trBC('thAmount')}</th><th>{trBC('thAportado')}</th><th>{trBC('thNotes')}</th></tr></thead>
           <tbody>{movs.map(m=>(
             <tr key={m.id}><td>{m.id}</td><td>{m.fecha||'—'}</td><td>{m.concepto||'—'}</td>
               <td className="num">{money(m.monto)}</td><td>{m.aportadoPor||'—'}</td><td>{m.notas||'—'}</td></tr>
           ))}
-          <tr className="tot"><td colSpan="3">{tr('totals')}</td>
+          <tr className="tot"><td colSpan="3">{trBC('totals')}</td>
             <td className="num">{money(totMovs)}</td><td></td><td></td></tr></tbody></table>
-          : <div className="empty">{tr('bcNoMovs')}</div>}
-        <AddForm submitLabel={tr('bcAddMov')} onSubmit={add('bullcoremovimientos')} fields={[
-          {k:'fecha', label:tr('fDate'), type:'date', def:today()},
-          {k:'concepto', label:tr('thConcept'), req:1, wide:1},
-          {k:'monto', label:tr('thAmount'), type:'number'},
-          {k:'aportadoPor', label:tr('thAportado')},
-          {k:'notas', label:tr('thNotes'), type:'textarea', wide:1},
+          : <div className="empty">{trBC('bcNoMovs')}</div>}
+        <AddForm trf={trBC} submitLabel={trBC('bcAddMov')} onSubmit={add('bullcoremovimientos')} fields={[
+          {k:'fecha', label:trBC('fDate'), type:'date', def:today()},
+          {k:'concepto', label:trBC('thConcept'), req:1, wide:1},
+          {k:'monto', label:trBC('thAmount'), type:'number'},
+          {k:'aportadoPor', label:trBC('thAportado')},
+          {k:'notas', label:trBC('thNotes'), type:'textarea', wide:1},
         ]} />
       </>}
     </div>
