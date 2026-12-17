@@ -244,7 +244,7 @@ es: {
   bcClickHint:'Toca un job para ver su detalle completo, notas, documentos, mantenimientos y liquidaciones.',
   bcLinkedMants:'Mantenimientos de este job', bcLinkedLiqs:'Liquidaciones de este job',
   bcNoLinkedMants:'Sin mantenimientos ligados a este job.', bcNoLinkedLiqs:'Sin liquidaciones ligadas a este job.',
-  bcNoResults:'Ningún job coincide con el filtro.'
+  bcNoResults:'Ningún job coincide con el filtro.', bcGenContract:'Generar contrato'
 },
 en: {
   config:'Config', refresh:'↻ Refresh', newProject:'+ New project', training:'📚 Training',
@@ -326,7 +326,7 @@ en: {
   bcClickHint:'Tap a job to see its full detail, notes, documents, maintenance and settlements.',
   bcLinkedMants:'Maintenance for this job', bcLinkedLiqs:'Settlements for this job',
   bcNoLinkedMants:'No maintenance linked to this job.', bcNoLinkedLiqs:'No settlements linked to this job.',
-  bcNoResults:'No jobs match the filter.'
+  bcNoResults:'No jobs match the filter.', bcGenContract:'Generate Contract'
 }};
 let LANG = localStorage.getItem('faz_lang') || 'es';
 function tr(k){ return (STR[LANG] && STR[LANG][k]) || STR.es[k] || k; }
@@ -488,6 +488,174 @@ async function invoicePDF(p, d){
     doc.text('PAID' + (d.fechaPagado ? ' - ' + fmtDateEN(d.fechaPagado) : ''), TX, y + 4);
   }
   const fname = ((d.invoiceNum || 'Invoice') + '-' + String(p.nombre || 'Proyecto')).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-') + '.pdf';
+  doc.save(fname);
+}
+
+/* ============ BULLCORE SALES AGREEMENT (desde un job) ============
+   Genera en el navegador el "Insurance Claim Restoration Agreement and
+   Work Authorization" con el wording propio de Bullcore ya aprobado.
+   Solo se pre-llenan datos que constan en el job; lo que no consta queda
+   en blanco. No se vuelcan notas internas ni montos al contrato: el
+   formato aprobado no trae settlement/precio (viven en la Proposal) y el
+   deducible del job NO es el "first payment of deductible". */
+async function bullcoreContractPDF(job){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'pt', format:'letter' });
+  const navy = [15,43,76], orange = [242,101,34], ink = [32,38,46],
+        gray = [93,110,130], line = [183,195,210];
+  const X = 48, R = 564, W = R - X;
+  let y = 42;
+
+  const footer = () => {
+    const page = doc.getCurrentPageInfo().pageNumber;
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...gray);
+    doc.text('BullCore Group LLC · 4943 Brockman St, San Antonio, TX 78228', X, 764);
+    doc.text('Page ' + page, R, 764, { align:'right' });
+  };
+  const newPage = () => { footer(); doc.addPage(); y = 48; };
+  const ensure = (need) => { if (y + need > 742) newPage(); };
+
+  // Encabezado Bullcore (logo si carga; si no, wordmark en texto)
+  let logoOk = false;
+  try{
+    const blob = await (await fetch('assets/logo-bullcore.png')).blob();
+    const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+    doc.addImage(dataUrl, 'PNG', X, 26, 174, 51); logoOk = true;
+  }catch(e){ /* sigue con wordmark */ }
+  if(!logoOk){
+    doc.setTextColor(...navy); doc.setFont('helvetica','bold'); doc.setFontSize(19);
+    doc.text('BULLCORE ', X, 52);
+    const w = doc.getTextWidth('BULLCORE ');
+    doc.setTextColor(...orange); doc.text('GROUP', X + w, 52);
+    doc.setTextColor(...gray); doc.setFont('helvetica','normal'); doc.setFontSize(8);
+    doc.text('C O N S T R U C T I O N', X, 68);
+  }
+  doc.setTextColor(...navy); doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
+  doc.text('BullCore Group LLC', R, 45, { align:'right' });
+  doc.setTextColor(...gray); doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+  doc.text('4943 Brockman St, San Antonio, TX 78228', R, 61, { align:'right' });
+  doc.text('Phone: ____________________   |   E-mail: ____________________', R, 76, { align:'right' });
+  doc.setDrawColor(...orange); doc.setLineWidth(2.5); doc.line(X, 90, R, 90);
+
+  // Titulo
+  y = 116;
+  doc.setTextColor(...navy); doc.setFont('helvetica','bold'); doc.setFontSize(15);
+  doc.text('INSURANCE CLAIM RESTORATION AGREEMENT', 306, y, { align:'center' });
+  y += 20;
+  doc.text('AND WORK AUTHORIZATION', 306, y, { align:'center' });
+  y += 18;
+
+  // Bloque de datos (solo lo que consta en el job; el resto en blanco)
+  const field = (label, value, fx, fw) => {
+    doc.setTextColor(...gray); doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+    doc.text(label.toUpperCase(), fx, y);
+    doc.setTextColor(...ink); doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+    const v = String(value || '');
+    const lines = v ? doc.splitTextToSize(v, fw - 4) : [''];
+    doc.text(lines, fx, y + 13);
+    doc.setDrawColor(...line); doc.setLineWidth(.7);
+    doc.line(fx, y + 17, fx + fw, y + 17);
+    return 28 + Math.max(0, lines.length - 1) * 11;
+  };
+  const row = (fields) => {
+    let h = 0;
+    fields.forEach(f => { h = Math.max(h, field(f[0], f[1], f[2], f[3])); });
+    y += h + 4;
+  };
+  row([['Date', fmtDateEN(today()), X, 250], ['File No.', job.id || '', X + 282, 234]]);
+  row([['Property Owner (Insured)', job.customerName || '', X, 250], ["Owner's Phone", job.phone || '', X + 282, 110], ['E-mail', job.email || '', X + 408, 108]]);
+  row([['Property Owner (Insured) — additional owner', '', X, 250], ["Owner's Work Phone", '', X + 282, 234]]);
+  row([["Owner's Mailing Address", job.ownerAddress || '', X, 250], ['City, State, ZIP', '', X + 282, 234]]);
+  row([['Project Address — Where the Damage Occurred (City, State, ZIP)', job.propertyAddress || '', X, 384], ['Project Phone(s)', job.phone || '', X + 400, 116]]);
+  row([['Damage Was Caused By', job.damageCause || '', X, 160], ['Policy Number', job.policyNumber || '', X + 176, 160], ['Claim Number', job.claimNum || '', X + 352, 164]]);
+  row([['Insurance Company — Name and Address', job.insuranceCarrier || '', X, 250], ["Adjuster's Name", job.adjusterName || '', X + 282, 110], ["Adjuster's Phone", job.adjusterPhone || '', X + 408, 108]]);
+  y += 4;
+
+  const para = (text, size, lh, bold) => {
+    doc.setTextColor(...ink); doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size || 9.3);
+    const lines = doc.splitTextToSize(text, W);
+    ensure(lines.length * (lh || 12.5) + 4);
+    doc.text(lines, X, y);
+    y += lines.length * (lh || 12.5) + 5;
+  };
+  const heading = (text) => {
+    ensure(28);
+    y += 7;
+    doc.setTextColor(...navy); doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
+    doc.text(text, X, y);
+    y += 15;
+  };
+  const bullet = (text) => {
+    doc.setTextColor(...orange); doc.setFont('helvetica','bold'); doc.setFontSize(9.3);
+    doc.text('•', X + 8, y);
+    doc.setTextColor(...ink); doc.setFont('helvetica','normal');
+    const lines = doc.splitTextToSize(text, W - 26);
+    ensure(lines.length * 12.5 + 2);
+    doc.text(lines, X + 22, y);
+    y += lines.length * 12.5 + 2;
+  };
+
+  heading('1.  PURPOSE OF THIS AGREEMENT');
+  para('This Agreement is made between BullCore Group LLC ("Bullcore" or "Contractor") and the property owner identified above (the "Owner"), and it concerns the insurance claim described in the information block on this page.');
+  para('By signing below, the Owner hires Bullcore as the contractor for this claim. Bullcore will evaluate the damage, prepare the estimate, coordinate the claim-related work, and perform the restoration — in each case only as it relates to this claim.');
+
+  heading('2.  WHAT THE OWNER AUTHORIZES');
+  para('The Owner gives Bullcore permission to do the following in connection with this claim:');
+  bullet('Enter and inspect the property and document the existing damage and conditions;');
+  bullet('Take photographs and measurements of the damaged areas and prepare repair estimates;');
+  bullet('Prepare and submit supplements, together with the documents that support them;');
+  bullet('Attend inspections and re-inspections connected with the claim;');
+  bullet('Discuss the scope of work, pricing, materials, building-code requirements, and construction details with the insurance carrier, its adjusters and consultants, and the mortgage company; and');
+  bullet('Coordinate and carry out the restoration work that is approved.');
+  para('Bullcore acts solely as a construction contractor. Bullcore is not a public adjuster, is not a law firm or attorney, and does not act as a representative of the insurance company.');
+
+  heading('3.  SCOPE OF WORK');
+  para("The work on this project will be based on: (a) Bullcore's Proposal, once signed by the Owner; (b) the insurance carrier's applicable scope of work for this claim; (c) supplements that are approved; and (d) written change orders that the Owner approves.");
+  para("The signed Proposal and any approved change orders are what define Bullcore's obligations, the scope, and the price. Bullcore does not guarantee that the carrier will provide coverage, approve any supplement, release depreciation, or make any payment.");
+
+  heading('4.  PAYMENT');
+  para('The Owner agrees to pay Bullcore all amounts owed for the approved work, including: the insurance proceeds that apply to the work; recoverable depreciation, once the carrier releases it; amounts under approved supplements; the insurance deductible; and any owner-approved upgrades or work that falls outside the claim.');
+  para('The insurance carrier is not a party to this Agreement, and the Owner remains responsible for the amounts properly owed under the signed Proposal.');
+
+  heading("5.  BULLCORE'S WORK PRODUCT");
+  para("Everything Bullcore prepares for this claim — its estimates, measurements, photographs, pricing, scopes, reports, and supplements — is and remains Bullcore's work product. The Owner will not give that material to another contractor, or allow another contractor to use it, without Bullcore's written consent first.");
+
+  heading('6.  THE CONTRACT DOCUMENTS');
+  para('This Authorization, the signed Proposal, approved supplements, and written change orders make up the contract documents for this project and are to be read together. The scope or the price may be changed only in a writing approved by both parties. The laws of the State of Texas govern this Agreement.');
+
+  heading('TEXAS INSURANCE DEDUCTIBLE NOTICE');
+  para('TEXAS LAW REQUIRES A PERSON INSURED UNDER A PROPERTY INSURANCE POLICY TO PAY ANY DEDUCTIBLE APPLICABLE TO A CLAIM MADE UNDER THE POLICY. IT IS A VIOLATION OF TEXAS LAW FOR A SELLER OF GOODS OR SERVICES WHO REASONABLY EXPECTS TO BE PAID WHOLLY OR PARTLY FROM THE PROCEEDS OF A PROPERTY INSURANCE CLAIM TO KNOWINGLY ALLOW THE INSURED PERSON TO FAIL TO PAY, OR ASSIST THE INSURED PERSON\'S FAILURE TO PAY, THE APPLICABLE INSURANCE DEDUCTIBLE.', 8.6, 11.5, true);
+
+  heading('NOTES');
+  doc.setDrawColor(...line); doc.setLineWidth(.7);
+  doc.line(X, y + 4, R, y + 4); doc.line(X, y + 22, R, y + 22);
+  y += 38;
+
+  const sigBlock = (title) => {
+    ensure(74);
+    doc.setTextColor(...navy); doc.setFont('helvetica','bold'); doc.setFontSize(9.5);
+    doc.text(title, X, y); y += 22;
+    doc.setTextColor(...gray); doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+    doc.text('PRINTED NAME', X, y); doc.text('SIGNATURE', X + 196, y); doc.text('DATE', X + 424, y);
+    doc.setDrawColor(...line); doc.setLineWidth(.7);
+    doc.line(X, y + 18, X + 176, y + 18); doc.line(X + 196, y + 18, X + 404, y + 18); doc.line(X + 424, y + 18, R, y + 18);
+    y += 34;
+  };
+  sigBlock('Accepted by Owner (Insured)');
+  sigBlock('Accepted by Owner (Insured) — additional owner');
+  sigBlock('Contractor Acceptance — BullCore Group LLC');
+
+  ensure(58);
+  doc.setTextColor(...ink); doc.setFont('helvetica','bold'); doc.setFontSize(9.5);
+  doc.text('First Payment of Deductible: $', X, y);
+  doc.setDrawColor(...line); doc.setLineWidth(.7); doc.line(X + 158, y + 3, X + 246, y + 3);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.6);
+  const cancel = doc.splitTextToSize('You, the Buyer, may cancel this transaction at any time prior to midnight of the third business day after the date of this transaction.', 238);
+  doc.text(cancel, X + 262, y - 8);
+  footer();
+
+  const fname = ('Bullcore-Sales-Agreement-' + String(job.customerName || 'Customer') + '-' + String(job.id || ''))
+    .replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-') + '.pdf';
   doc.save(fname);
 }
 
@@ -892,6 +1060,9 @@ function BullcoreJobDetalle({ job, mants, liqs, documentos, reloadBullcore, relo
     <div>
       <button className="back" onClick={onBack}>{trBC('bcBackJobs')}</button>
       <h2 style={{marginTop:0}}>{job.customerName} <span className="muted small">{job.id}</span></h2>
+      <div className="noprint" style={{marginBottom:14}}>
+        <button className="btn" style={{marginTop:0}} onClick={()=>bullcoreContractPDF(job)}>{trBC('bcGenContract')}</button>
+      </div>
 
       {/* Resumen tipo Gap Crm: líneas con etiqueta en negrita y links útiles */}
       <div className="card sump">
