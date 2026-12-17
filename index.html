@@ -520,7 +520,7 @@ async function bullcoreContractPDF(job){
   try{
     const blob = await (await fetch('assets/logo-bullcore.png')).blob();
     const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
-    doc.addImage(dataUrl, 'PNG', X, 10, 150, 75); logoOk = true;
+    doc.addImage(dataUrl, 'PNG', X, 8, 147, 80); logoOk = true;
   }catch(e){ /* sigue con wordmark */ }
   if(!logoOk){
     doc.setTextColor(...navy); doc.setFont('helvetica','bold'); doc.setFontSize(19);
