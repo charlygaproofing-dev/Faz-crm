@@ -520,15 +520,15 @@ async function bullcoreContractPDF(job){
   try{
     const blob = await (await fetch('assets/logo-bullcore.png')).blob();
     const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
-    doc.addImage(dataUrl, 'PNG', X, 26, 174, 51); logoOk = true;
+    doc.addImage(dataUrl, 'PNG', X, 10, 150, 75); logoOk = true;
   }catch(e){ /* sigue con wordmark */ }
   if(!logoOk){
     doc.setTextColor(...navy); doc.setFont('helvetica','bold'); doc.setFontSize(19);
     doc.text('BULLCORE ', X, 52);
     const w = doc.getTextWidth('BULLCORE ');
-    doc.setTextColor(...orange); doc.text('GROUP', X + w, 52);
+    doc.setTextColor(...orange); doc.text('ROOFING', X + w, 52);
     doc.setTextColor(...gray); doc.setFont('helvetica','normal'); doc.setFontSize(8);
-    doc.text('C O N S T R U C T I O N', X, 68);
+    doc.text('B U L L C O R E   G R O U P', X, 68);
   }
   doc.setTextColor(...navy); doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
   doc.text('BullCore Group LLC', R, 45, { align:'right' });
@@ -1247,7 +1247,7 @@ function BullcoreView({ bdata, reloadBullcore, setError, documentos, reloadDocs 
   return (
     <div className="bcgap">
       <div className="bchead">
-        <div className="bctitle">BULLCORE <span>GROUP</span></div>
+        <div className="bctitle"><img src="assets/logo-bullcore.png" alt="Bullcore Roofing" style={{height:64, width:'auto', display:'block'}} /></div>
         <div className="bcsub">{trBC('bcTitle')}</div>
       </div>
       <p className="muted" style={{marginTop:0}}>{trBC('bcSub')}</p>
