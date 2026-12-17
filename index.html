@@ -8,6 +8,8 @@
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
 <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{ --ink:#23231f; --muted:#6F6C63; --line:#e5e2d9; --bg:#f7f6f2; --card:#fff;
          --brand:#173653; --gold:#C9A227; --ok:#1e7d46; --warn:#b5451c; --chip:#eef2f7; }
@@ -99,6 +101,47 @@
          border-radius:9px; font-size:13.5px; font-weight:700; cursor:pointer; }
   .vtab.on{ background:var(--brand); color:#fff; border-color:var(--brand); }
   .rep-head{ border-top:4px solid var(--gold); }
+  /* ===== BULLCORE con el lenguaje visual del Gap Crm (scoped a .bcgap:
+     crema #F6F4EF, tinta #242220, óxido #B5451C, Oswald + Inter) ===== */
+  .bcgap{ font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:#F6F4EF; color:#242220;
+          border:1px solid #DEDBD1; border-radius:12px; padding:18px; margin-bottom:10px; }
+  .bcgap h2,.bcgap h3{ font-family:'Oswald',sans-serif; color:#242220; letter-spacing:.2px; }
+  .bcgap .bchead{ border-bottom:3px solid #B5451C; padding-bottom:10px; margin-bottom:14px; }
+  .bcgap .bctitle{ font-family:'Oswald',sans-serif; font-size:24px; font-weight:600; }
+  .bcgap .bctitle span{ color:#B5451C; }
+  .bcgap .bcsub{ font-size:12px; color:#6F6C63; text-transform:uppercase; letter-spacing:.05em; margin-top:3px; }
+  .bcgap .vtab{ background:#fff; border:1px solid #DEDBD1; color:#6F6C63; padding:7px 12px; border-radius:6px;
+                font-size:12.5px; font-weight:600; }
+  .bcgap .vtab.on{ background:#FAECE7; border-color:#B5451C; color:#7A2D11; }
+  .bcgap .stat{ border-color:#DEDBD1; border-radius:10px; padding:14px 16px; }
+  .bcgap .stat .k{ color:#6F6C63; }
+  .bcgap .stat .v{ font-family:'Oswald',sans-serif; font-size:24px; font-weight:500; margin-top:2px; }
+  .bcgap table{ border-color:#DEDBD1; border-radius:8px; font-size:13px; }
+  .bcgap th{ background:#fff; color:#6F6C63; border-bottom:2px solid #242220; font-size:10.5px; padding:8px 10px; }
+  .bcgap th.sortable{ cursor:pointer; user-select:none; }
+  .bcgap td{ border-bottom:1px solid #EBE8DF; padding:8px 10px; }
+  .bcgap tr.click:hover td{ background:#FAF9F5; }
+  .bcgap .chip{ background:#EDEBE3; color:#444441; }
+  .bcgap .chip.closed{ background:#ececec; color:#666; }
+  .bcgap .btn{ background:#B5451C; border-radius:6px; }
+  .bcgap .btn:hover{ background:#7A2D11; }
+  .bcgap .card{ border-color:#DEDBD1; border-radius:10px; }
+  .bcgap .grid b{ color:#6F6C63; }
+  .bcgap .back{ color:#B5451C; }
+  .bcgap a{ color:#B5451C; }
+  .bcgap .sumbar{ display:flex; gap:8px 26px; flex-wrap:wrap; align-items:center;
+    background:#242220; color:#F6F4EF; padding:12px 16px; border-radius:6px; margin-bottom:14px; }
+  .bcgap .sumbar .lab{ font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#B9B5A8; }
+  .bcgap .sumbar .big{ font-size:17px; font-weight:700; }
+  .bcgap form.add{ background:#fff; border:1px dashed #DEDBD1; border-radius:8px; }
+  .bcgap form.add input,.bcgap form.add select,.bcgap form.add textarea{ border-color:#DEDBD1; border-radius:4px; }
+  .bcgap form.add input:focus,.bcgap form.add select:focus,.bcgap form.add textarea:focus{ outline:2px solid #B5451C; outline-offset:1px; }
+  .bcgap .filterbar input[type="text"],.bcgap .filterbar select{ padding:8px 10px; font-size:13.5px;
+    border:1px solid #DEDBD1; border-radius:4px; background:#fff; color:#242220; }
+  .bcgap .filterbar input[type="text"]:focus,.bcgap .filterbar select:focus{ outline:2px solid #B5451C; outline-offset:1px; }
+  .bcgap .sump p{ margin:3px 0; font-size:13.5px; }
+  .bcgap .empty{ border-color:#DEDBD1; border-radius:8px; }
+  @media (max-width:680px){ .bcgap{ padding:12px; } }
   @media print{
     header, .noprint, .back, form.add, .vtabs{ display:none !important; }
     body{ background:#fff; }
@@ -177,6 +220,10 @@ es: {
   bullcore:'Bullcore', bcTitle:'Bullcore — compañía socia',
   bcSub:'Empresa socia de Faz: proyectos de roofing en conjunto con liquidación 50/50. Estos datos viven separados de los proyectos y números de Faz.',
   bcTabJobs:'Clientes / Jobs', bcTabMants:'Mantenimientos', bcTabLiqs:'Liquidaciones 50/50',
+  bcTabMovs:'Movimientos', bcNoMovs:'Sin movimientos de la compañía todavía.', bcAddMov:'Agregar movimiento',
+  thAportado:'Aportado por', bcMovTotal:'Total movimientos', bcKpiJobs:'Jobs totales', bcKpiOpen:'Jobs abiertos',
+  bcKpiSettle:'Settlement total', bcKpiNetLiq:'Utilidad neta (liquidaciones)', bcEditJob:'Editar datos del job',
+  bcFinSum:'Resumen financiero', bcAllReps:'Todos los vendedores',
   bcNoJobs:'Sin clientes de Bullcore todavía.', bcNoMants:'Sin mantenimientos todavía.', bcNoLiqs:'Sin liquidaciones todavía.',
   bcAddJob:'Agregar cliente', bcAddMant:'Agregar mantenimiento', bcAddLiq:'Agregar liquidación',
   thId:'ID', thCustomer:'Cliente', thPhone:'Teléfono', thEmail:'Email', thStage:'Etapa', thJobType:'Tipo',
@@ -255,6 +302,10 @@ en: {
   bullcore:'Bullcore', bcTitle:'Bullcore — partner company',
   bcSub:'Faz partner company: joint roofing projects with 50/50 settlements. This data lives separate from Faz projects and numbers.',
   bcTabJobs:'Clients / Jobs', bcTabMants:'Maintenance', bcTabLiqs:'Settlements 50/50',
+  bcTabMovs:'Movements', bcNoMovs:'No company movements yet.', bcAddMov:'Add movement',
+  thAportado:'Contributed by', bcMovTotal:'Total movements', bcKpiJobs:'Total jobs', bcKpiOpen:'Open jobs',
+  bcKpiSettle:'Total settlement', bcKpiNetLiq:'Net profit (settlements)', bcEditJob:'Edit job details',
+  bcFinSum:'Financial summary', bcAllReps:'All reps',
   bcNoJobs:'No Bullcore clients yet.', bcNoMants:'No maintenance records yet.', bcNoLiqs:'No settlements yet.',
   bcAddJob:'Add client', bcAddMant:'Add maintenance', bcAddLiq:'Add settlement',
   thId:'ID', thCustomer:'Client', thPhone:'Phone', thEmail:'Email', thStage:'Stage', thJobType:'Type',
@@ -280,8 +331,36 @@ let LANG = localStorage.getItem('faz_lang') || 'es';
 function tr(k){ return (STR[LANG] && STR[LANG][k]) || STR.es[k] || k; }
 
 const ESTATUS_PROY = ['Cotizado','En curso','Facturado','Cerrado'];
-/* Etapas tipo Gap Crm para los jobs de Bullcore (valores de datos, no se traducen). */
-const BC_STAGES = ['New Lead','Contract Signed','Inspection Complete','Appraisal','Scheduled for Install','Installed','Final Walkthrough','Closed'];
+/* Etapas del Gap Crm para los jobs de Bullcore (mismo pipeline y mismos
+   colores por grupo que el Gap Crm; valores de datos, no se traducen).
+   Al final van las etapas heredadas de Bullcore para no perder datos viejos. */
+const BC_STAGES = ['New Lead','Contact Attempted','Inspection Scheduled','Inspection Complete',
+  'Estimate Sent','Follow-Up / Negotiating','Contract Signed','Insurance Claim Filed',
+  'PA LOR Firmado','Claim Open by GAP','Claim Open by ACA','Claim Open by AR','Permit Approved',
+  'Materials Ordered','Scheduled for Install','In Production','Final Walkthrough','Invoiced',
+  'Paid / Closed Won','Lost / Dead','Appraisal','Installed','Closed'];
+const BC_STAGE_GROUP = {
+  'New Lead':'lead','Contact Attempted':'lead','Inspection Scheduled':'lead',
+  'Inspection Complete':'lead','Estimate Sent':'lead','Follow-Up / Negotiating':'lead',
+  'Contract Signed':'signed','Insurance Claim Filed':'claim','PA LOR Firmado':'claim',
+  'Claim Open by GAP':'claim','Claim Open by ACA':'claim','Claim Open by AR':'claim',
+  'Appraisal':'claim','Permit Approved':'production','Materials Ordered':'production',
+  'Scheduled for Install':'production','In Production':'production','Installed':'production',
+  'Final Walkthrough':'production','Invoiced':'production','Paid / Closed Won':'won',
+  'Closed':'won','Lost / Dead':'lost' };
+const BC_GROUP_COLORS = {
+  lead:{ bg:'#EDEBE3', text:'#444441', dot:'#888780' },
+  signed:{ bg:'#E6F1FB', text:'#0C447C', dot:'#378ADD' },
+  claim:{ bg:'#FAEEDA', text:'#633806', dot:'#BA7517' },
+  production:{ bg:'#E1F5EE', text:'#085041', dot:'#0F6E56' },
+  won:{ bg:'#EAF3DE', text:'#27500A', dot:'#3B6D11' },
+  lost:{ bg:'#FCEBEB', text:'#791F1F', dot:'#A32D2D' } };
+function BcStageChip({ stage }){
+  if(!stage) return <span className="muted">—</span>;
+  const c = BC_GROUP_COLORS[BC_STAGE_GROUP[stage] || 'lead'];
+  return <span className="chip" style={{background:c.bg, color:c.text}}>
+    <span style={{color:c.dot}}>●</span> {stage}</span>;
+}
 function bcIsClosed(j){ const c = String((j&&j.closed)||'').trim().toLowerCase();
   return c==='yes'||c==='sí'||c==='si'||c==='true'||c==='1'; }
 function bcMoneyOrDash(v){ return (v===''||v===undefined||v===null) ? '—' : money(v); }
@@ -751,8 +830,18 @@ function ProyectoDetalle({ p, data, reload, setError }){
    y liquidaciones ligados por jobId/cliente. ============ */
 function BullcoreJobDetalle({ job, mants, liqs, documentos, reloadBullcore, reloadDocs, setError, onBack }){
   const [notesTxt, setNotesTxt] = useState(job.notes || '');
-  const [stageSel, setStageSel] = useState(job.stage || 'New Lead');
-  const [closedSel, setClosedSel] = useState(bcIsClosed(job) ? 'Yes' : (job.closed || 'No'));
+  const [f, setF] = useState({
+    propertyAddress: job.propertyAddress || '', phone: job.phone || '', email: job.email || '',
+    leadSource: job.leadSource || '', salesRep: job.salesRep || '', jobType: job.jobType || '',
+    insuranceCarrier: job.insuranceCarrier || '', claimNum: job.claimNum || '',
+    settlement: job.settlement || '', deductible: job.deductible || '',
+    recoverableDepreciation: job.recoverableDepreciation || '',
+    materialCost: job.materialCost || '', laborCost: job.laborCost || '',
+    inspectionDateTime: job.inspectionDateTime || '', installDate: job.installDate || '',
+    nextMaintenanceDate: job.nextMaintenanceDate || '',
+    stage: job.stage || 'New Lead', closed: bcIsClosed(job) ? 'Yes' : (job.closed || 'No'),
+  });
+  const set = (k,v)=>setF(prev=>({...prev,[k]:v}));
   const [busy, setBusy] = useState(false);
   const sameClient = (name)=> !!(name && job.customerName &&
     String(name).trim().toLowerCase()===String(job.customerName).trim().toLowerCase());
@@ -764,6 +853,8 @@ function BullcoreJobDetalle({ job, mants, liqs, documentos, reloadBullcore, relo
   const lBcS = jl.reduce((s,l)=>s+num(l.bullcoreShare),0);
   const lFzS = jl.reduce((s,l)=>s+num(l.fazShare),0);
   const stageOptions = [...new Set([...BC_STAGES, job.stage].filter(Boolean))];
+  const mapsUrl = job.propertyAddress
+    ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(job.propertyAddress) : null;
 
   const upd = async (fields)=>{ setBusy(true);
     try{ await updateRec('bullcorejobs', job.id, { ...fields, lastUpdated: today() }); reloadBullcore(); }
@@ -774,47 +865,81 @@ function BullcoreJobDetalle({ job, mants, liqs, documentos, reloadBullcore, relo
       { ...vals, jobId: job.id, customerName: job.customerName, propertyAddress: job.propertyAddress }); reloadBullcore(); }
     catch(e){ setError(String(e.message||e)); } };
 
+  const editFields = [
+    {k:'propertyAddress', label:tr('dAddress'), wide:1},
+    {k:'phone', label:tr('thPhone')},
+    {k:'email', label:tr('thEmail')},
+    {k:'leadSource', label:tr('fLeadSource')},
+    {k:'salesRep', label:tr('fRep')},
+    {k:'jobType', label:tr('thJobType')},
+    {k:'insuranceCarrier', label:tr('thCarrier')},
+    {k:'claimNum', label:tr('thClaim')},
+    {k:'settlement', label:tr('thSettlement')},
+    {k:'deductible', label:tr('fDeductible')},
+    {k:'recoverableDepreciation', label:tr('fRecDep')},
+    {k:'materialCost', label:tr('fMaterialCost')},
+    {k:'laborCost', label:tr('fLaborCost')},
+    {k:'inspectionDateTime', label:tr('fInspection')},
+    {k:'installDate', label:tr('fInstall'), type:'date'},
+    {k:'nextMaintenanceDate', label:tr('fNextMaint'), type:'date'},
+  ];
+
   return (
     <div>
       <button className="back" onClick={onBack}>{tr('bcBackJobs')}</button>
       <h2 style={{marginTop:0}}>{job.customerName} <span className="muted small">{job.id}</span></h2>
-      <div className="card">
-        <div className="grid">
-          <div><b>{tr('thId')}</b>{job.id}</div>
-          <div><b>{tr('thCustomer')}</b>{job.customerName||'—'}</div>
-          <div><b>{tr('dAddress')}</b>{job.propertyAddress||'—'}</div>
-          <div><b>{tr('thPhone')}</b>{job.phone||'—'}</div>
-          <div><b>{tr('thEmail')}</b>{job.email||'—'}</div>
-          <div><b>{tr('fLeadSource')}</b>{job.leadSource||'—'}</div>
-          <div><b>{tr('bcDateEntered')}</b>{job.dateEntered||'—'}</div>
-          <div><b>{tr('thStage')}</b><span className="chip">{job.stage||'—'}</span>{bcIsClosed(job) ? <> <span className="chip closed">{tr('bcClosedTag')}</span></> : null}</div>
-          <div><b>{tr('fClosed')}</b>{job.closed||'—'}</div>
-          <div><b>{tr('fRep')}</b>{job.salesRep||'—'}</div>
-          <div><b>{tr('thJobType')}</b>{job.jobType||'—'}</div>
-          <div><b>{tr('thCarrier')}</b>{job.insuranceCarrier||'—'}</div>
-          <div><b>{tr('thClaim')}</b>{job.claimNum||'—'}</div>
-          <div><b>{tr('thSettlement')}</b>{bcMoneyOrDash(job.settlement)}</div>
-          <div><b>{tr('fDeductible')}</b>{bcMoneyOrDash(job.deductible)}</div>
-          <div><b>{tr('fRecDep')}</b>{bcMoneyOrDash(job.recoverableDepreciation)}</div>
-          <div><b>{tr('fMaterialCost')}</b>{bcMoneyOrDash(job.materialCost)}</div>
-          <div><b>{tr('fLaborCost')}</b>{bcMoneyOrDash(job.laborCost)}</div>
-          <div><b>{tr('fInspection')}</b>{job.inspectionDateTime||'—'}</div>
-          <div><b>{tr('fInstall')}</b>{job.installDate||'—'}</div>
-          <div><b>{tr('fNextMaint')}</b>{job.nextMaintenanceDate||'—'}</div>
-          <div><b>{tr('bcLastUpdated')}</b>{job.lastUpdated||'—'}</div>
-        </div>
+
+      {/* Resumen tipo Gap Crm: líneas con etiqueta en negrita y links útiles */}
+      <div className="card sump">
+        <p><b>{tr('thCustomer')}:</b> {job.customerName||'—'}</p>
+        <p><b>{tr('dAddress')}:</b> {job.propertyAddress
+          ? <a href={mapsUrl} target="_blank" rel="noreferrer">{job.propertyAddress}</a> : '—'}</p>
+        <p><b>{tr('thPhone')}:</b> {job.phone
+          ? <a href={'tel:' + String(job.phone).replace(/[^0-9+]/g,'')}>{job.phone}</a> : '—'}
+          {' · '}<b>{tr('thEmail')}:</b> {job.email
+          ? <a href={'mailto:' + job.email}>{job.email}</a> : '—'}</p>
+        <p><b>{tr('fRep')}:</b> {job.salesRep||'—'}</p>
+        <p><b>{tr('bcDateEntered')}:</b> {job.dateEntered||'—'}
+          {' · '}<b>{tr('bcLastUpdated')}:</b> {job.lastUpdated||'—'}</p>
+        <p><b>{tr('thJobType')}:</b> {job.jobType||'—'}</p>
+        {(job.insuranceCarrier || job.claimNum) &&
+          <p><b>{tr('thCarrier')}:</b> {job.insuranceCarrier||'—'}
+            {' · '}<b>{tr('thClaim')}:</b> {job.claimNum||'—'}</p>}
+        <p><b>{tr('thStage')}:</b> <BcStageChip stage={job.stage} />
+          {bcIsClosed(job) ? <> <span className="chip closed">{tr('bcClosedTag')}</span></> : null}</p>
       </div>
 
-      <form className="add" onSubmit={e=>{ e.preventDefault(); upd({ stage: stageSel, closed: closedSel }); }}>
+      {/* Resumen financiero: settlement del job + liquidación 50/50 ligada */}
+      <h3>{tr('bcFinSum')}</h3>
+      <div className="stats">
+        <div className="stat"><div className="k">{tr('thSettlement')}</div><div className="v">{bcMoneyOrDash(job.settlement)}</div></div>
+        <div className="stat"><div className="k">{tr('fDeductible')}</div><div className="v">{bcMoneyOrDash(job.deductible)}</div></div>
+        <div className="stat"><div className="k">{tr('fRecDep')}</div><div className="v">{bcMoneyOrDash(job.recoverableDepreciation)}</div></div>
+      </div>
+      <div className="sumbar">
+        <div><div className="lab">{tr('bcLinkedLiqs')} · {tr('thIncome')}</div><div className="big">{money(lInc)}</div></div>
+        <div><div className="lab">{tr('thNetProfit')}</div><div className="big">{money(lNet)}</div></div>
+        <div><div className="lab">{tr('bcShareB')}</div><div className="big">{money(lBcS)}</div></div>
+        <div><div className="lab">{tr('bcShareF')}</div><div className="big">{money(lFzS)}</div></div>
+      </div>
+
+      <h3>{tr('bcEditJob')}</h3>
+      <form className="add" onSubmit={e=>{ e.preventDefault(); upd({ ...f }); }}>
         <div className="row">
           <div className="f"><label>{tr('thStage')}</label>
-            <select value={stageSel} onChange={e=>setStageSel(e.target.value)}>
+            <select value={f.stage} onChange={e=>set('stage', e.target.value)}>
               {stageOptions.map(s=><option key={s} value={s}>{s}</option>)}
             </select></div>
           <div className="f"><label>{tr('fClosed')}</label>
-            <select value={closedSel} onChange={e=>setClosedSel(e.target.value)}>
+            <select value={f.closed} onChange={e=>set('closed', e.target.value)}>
               <option value="No">No</option><option value="Yes">Yes</option>
             </select></div>
+          {editFields.map(x=>(
+            <div className="f" key={x.k} style={x.wide?{flex:'2 1 260px'}:{}}>
+              <label>{x.label}</label>
+              <input type={x.type||'text'} value={f[x.k]} onChange={e=>set(x.k, e.target.value)} />
+            </div>
+          ))}
         </div>
         <button className="btn" disabled={busy}>{busy?tr('saving'):tr('bcSave')}</button>
       </form>
@@ -875,11 +1000,15 @@ function BullcoreView({ bdata, reloadBullcore, setError, documentos, reloadDocs 
   const [btab, setBtab] = useState('jobs');
   const [selJobId, setSelJobId] = useState(null);
   const [stageFilter, setStageFilter] = useState('ALL');
+  const [repFilter, setRepFilter] = useState('ALL');
   const [showClosed, setShowClosed] = useState(false);
   const [search, setSearch] = useState('');
+  const [sortKey, setSortKey] = useState('id');
+  const [sortDir, setSortDir] = useState('asc');
   const jobs = (bdata && bdata.jobs) || [];
   const mants = (bdata && bdata.mants) || [];
   const liqs = (bdata && bdata.liqs) || [];
+  const movs = (bdata && bdata.movs) || [];
   const add = (tab) => async (vals)=>{ try{ await addRec(tab, vals); reloadBullcore(); }
                                        catch(e){ setError(String(e.message||e)); } };
   const totInc = liqs.reduce((s,l)=>s+num(l.totalIncome),0);
@@ -889,28 +1018,69 @@ function BullcoreView({ bdata, reloadBullcore, setError, documentos, reloadDocs 
   const totOth = liqs.reduce((s,l)=>s+num(l.otherCosts),0);
   const totBcS = liqs.reduce((s,l)=>s+num(l.bullcoreShare),0);
   const totFzS = liqs.reduce((s,l)=>s+num(l.fazShare),0);
+  const totMovs = movs.reduce((s,m)=>s+num(m.monto),0);
+
+  /* KPIs de Bullcore (solo datos de Bullcore; jamás se mezclan con Faz) */
+  const openJobs = jobs.filter(j=>!bcIsClosed(j));
+  const kpiSettle = jobs.reduce((s,j)=>s+num(j.settlement),0);
 
   const selJob = selJobId ? (jobs.find(j=>j.id===selJobId) || null) : null;
-  const stagesPresent = [...new Set(jobs.map(j=>j.stage||''))];
+  const repsPresent = [...new Set(jobs.map(j=>j.salesRep||'').filter(Boolean))].sort();
   const q = search.trim().toLowerCase();
-  const jobsFiltered = jobs.filter(j=>{
+  const matchesSearch = (j)=>{
+    if(!q) return true;
+    const hay = `${j.id} ${j.customerName} ${j.propertyAddress} ${j.salesRep} ${j.phone||''} ${j.email||''} ${j.insuranceCarrier||''} ${j.claimNum||''} ${j.notes||''}`.toLowerCase();
+    return hay.includes(q);
+  };
+  const baseFiltered = jobs.filter(j=>{
     if(!showClosed && bcIsClosed(j)) return false;
-    if(stageFilter!=='ALL' && (j.stage||'')!==stageFilter) return false;
-    if(q && !(String(j.customerName||'').toLowerCase().includes(q) ||
-              String(j.propertyAddress||'').toLowerCase().includes(q))) return false;
-    return true;
+    if(repFilter!=='ALL' && (j.salesRep||'')!==repFilter) return false;
+    return matchesSearch(j);
   });
+  const stageCounts = {};
+  baseFiltered.forEach(j=>{ const s = j.stage||''; stageCounts[s]=(stageCounts[s]||0)+1; });
+  const stagesPresent = [...new Set([...BC_STAGES, ...jobs.map(j=>j.stage||'')])]
+    .filter(s=>stageCounts[s] > 0 || stageFilter===s);
+  const jobsFiltered = baseFiltered
+    .filter(j=> stageFilter==='ALL' || (j.stage||'')===stageFilter)
+    .slice().sort((a,b)=>{
+      const numeric = sortKey==='settlement';
+      const av = numeric ? num(a[sortKey]) : String(a[sortKey]||'').toLowerCase();
+      const bv = numeric ? num(b[sortKey]) : String(b[sortKey]||'').toLowerCase();
+      const cmp = av < bv ? -1 : av > bv ? 1 : 0;
+      return sortDir==='asc' ? cmp : -cmp;
+    });
+  const toggleSort = (key)=>{
+    if(sortKey===key) setSortDir(sortDir==='asc'?'desc':'asc');
+    else { setSortKey(key); setSortDir('asc'); }
+  };
+  const sortArrow = (key)=> sortKey===key ? (sortDir==='asc'?' ↑':' ↓') : '';
   const addJob = async (vals)=> add('bullcorejobs')(
     { stage:'New Lead', closed:'No', dateEntered: today(), ...vals });
 
+  const jobCols = [
+    {k:'id', label:tr('thId')},
+    {k:'customerName', label:tr('thCustomer')},
+    {k:'stage', label:tr('thStage')},
+    {k:'salesRep', label:tr('fRep')},
+    {k:'jobType', label:tr('thJobType')},
+    {k:'settlement', label:tr('thSettlement'), num:1},
+    {k:'lastUpdated', label:tr('bcLastUpdated')},
+    {k:'nextMaintenanceDate', label:tr('thNextMaint')},
+  ];
+
   return (
-    <div>
-      <h2 style={{marginTop:0}}>{tr('bcTitle')}</h2>
+    <div className="bcgap">
+      <div className="bchead">
+        <div className="bctitle">BULLCORE <span>GROUP</span></div>
+        <div className="bcsub">{tr('bcTitle')}</div>
+      </div>
       <p className="muted" style={{marginTop:0}}>{tr('bcSub')}</p>
       <div className="vtabs noprint">
         <button className={'vtab'+(btab==='jobs'?' on':'')} onClick={()=>setBtab('jobs')}>{tr('bcTabJobs')}</button>
         <button className={'vtab'+(btab==='mants'?' on':'')} onClick={()=>setBtab('mants')}>{tr('bcTabMants')}</button>
         <button className={'vtab'+(btab==='liqs'?' on':'')} onClick={()=>setBtab('liqs')}>{tr('bcTabLiqs')}</button>
+        <button className={'vtab'+(btab==='movs'?' on':'')} onClick={()=>setBtab('movs')}>{tr('bcTabMovs')}</button>
       </div>
       {!bdata && <div className="spin">{tr('loading')}</div>}
 
@@ -919,24 +1089,38 @@ function BullcoreView({ bdata, reloadBullcore, setError, documentos, reloadDocs 
           documentos={documentos} reloadBullcore={reloadBullcore} reloadDocs={reloadDocs}
           setError={setError} onBack={()=>setSelJobId(null)} />
       ) : <>
+        <div className="stats">
+          <div className="stat"><div className="k">{tr('bcKpiJobs')}</div><div className="v">{jobs.length}</div></div>
+          <div className="stat"><div className="k">{tr('bcKpiOpen')}</div><div className="v">{openJobs.length}</div></div>
+          <div className="stat"><div className="k">{tr('bcKpiSettle')}</div><div className="v">{money(kpiSettle)}</div></div>
+          <div className="stat"><div className="k">{tr('bcKpiNetLiq')}</div><div className="v">{money(totNet)}</div></div>
+        </div>
         <div className="filterbar">
           <input type="text" placeholder={tr('bcSearchPh')} value={search} onChange={e=>setSearch(e.target.value)} />
+          <select value={repFilter} onChange={e=>setRepFilter(e.target.value)}>
+            <option value="ALL">{tr('bcAllReps')}</option>
+            {repsPresent.map(r=><option key={r} value={r}>{r}</option>)}
+          </select>
           <label><input type="checkbox" checked={showClosed} onChange={e=>setShowClosed(e.target.checked)} /> {tr('bcShowClosed')}</label>
         </div>
         <div className="vtabs">
-          <button className={'vtab'+(stageFilter==='ALL'?' on':'')} onClick={()=>setStageFilter('ALL')}>{tr('bcAllStages')}</button>
+          <button className={'vtab'+(stageFilter==='ALL'?' on':'')} onClick={()=>setStageFilter('ALL')}>{tr('bcAllStages')} ({baseFiltered.length})</button>
           {stagesPresent.map(s=>(
-            <button key={s||'__none'} className={'vtab'+(stageFilter===s?' on':'')} onClick={()=>setStageFilter(s)}>{s||'—'}</button>
+            <button key={s||'__none'} className={'vtab'+(stageFilter===s?' on':'')} onClick={()=>setStageFilter(s)}>{s||'—'} ({stageCounts[s]||0})</button>
           ))}
         </div>
-        {jobsFiltered.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('thCustomer')}</th><th>{tr('dAddress')}</th><th>{tr('thPhone')}</th><th>{tr('fRep')}</th><th>{tr('thCarrier')}</th><th>{tr('thClaim')}</th><th>{tr('thStage')}</th><th className="num">{tr('thSettlement')}</th><th>{tr('thNextMaint')}</th></tr></thead>
+        {jobsFiltered.length ? <table><thead><tr>
+          {jobCols.map(c=>(
+            <th key={c.k} className={'sortable'+(c.num?' num':'')} onClick={()=>toggleSort(c.k)}>{c.label}{sortArrow(c.k)}</th>
+          ))}
+          </tr></thead>
           <tbody>{jobsFiltered.map(j=>(
             <tr key={j.id} className={'click'+(bcIsClosed(j)?' closedrow':'')} onClick={()=>setSelJobId(j.id)}>
-              <td>{j.id}</td><td><b>{j.customerName}</b></td><td>{j.propertyAddress||'—'}</td>
-              <td>{j.phone||'—'}</td><td>{j.salesRep||'—'}</td>
-              <td>{j.insuranceCarrier||'—'}</td><td>{j.claimNum||'—'}</td>
-              <td><span className="chip">{j.stage||'—'}</span>{bcIsClosed(j) ? <> <span className="chip closed">{tr('bcClosedTag')}</span></> : null}</td>
+              <td>{j.id}</td><td><b>{j.customerName}</b></td>
+              <td><BcStageChip stage={j.stage} />{bcIsClosed(j) ? <> <span className="chip closed">{tr('bcClosedTag')}</span></> : null}</td>
+              <td>{j.salesRep||'—'}</td><td>{j.jobType||'—'}</td>
               <td className="num">{bcMoneyOrDash(j.settlement)}</td>
+              <td>{j.lastUpdated||'—'}</td>
               <td>{j.nextMaintenanceDate||'—'}</td></tr>
           ))}</tbody></table> : <div className="empty">{jobs.length?tr('bcNoResults'):tr('bcNoJobs')}</div>}
         <p className="small muted">{tr('bcClickHint')}</p>
@@ -1009,6 +1193,28 @@ function BullcoreView({ bdata, reloadBullcore, setError, documentos, reloadDocs 
           {k:'date', label:tr('fDate'), type:'date', def:today()},
         ]} />
       </>}
+
+      {bdata && btab==='movs' && <>
+        <div className="stats">
+          <div className="stat"><div className="k">{tr('bcTabMovs')}</div><div className="v">{movs.length}</div></div>
+          <div className="stat"><div className="k">{tr('bcMovTotal')}</div><div className="v">{money(totMovs)}</div></div>
+        </div>
+        {movs.length ? <table><thead><tr><th>{tr('thId')}</th><th>{tr('date')}</th><th>{tr('thConcept')}</th><th className="num">{tr('thAmount')}</th><th>{tr('thAportado')}</th><th>{tr('thNotes')}</th></tr></thead>
+          <tbody>{movs.map(m=>(
+            <tr key={m.id}><td>{m.id}</td><td>{m.fecha||'—'}</td><td>{m.concepto||'—'}</td>
+              <td className="num">{money(m.monto)}</td><td>{m.aportadoPor||'—'}</td><td>{m.notas||'—'}</td></tr>
+          ))}
+          <tr className="tot"><td colSpan="3">{tr('totals')}</td>
+            <td className="num">{money(totMovs)}</td><td></td><td></td></tr></tbody></table>
+          : <div className="empty">{tr('bcNoMovs')}</div>}
+        <AddForm submitLabel={tr('bcAddMov')} onSubmit={add('bullcoremovimientos')} fields={[
+          {k:'fecha', label:tr('fDate'), type:'date', def:today()},
+          {k:'concepto', label:tr('thConcept'), req:1, wide:1},
+          {k:'monto', label:tr('thAmount'), type:'number'},
+          {k:'aportadoPor', label:tr('thAportado')},
+          {k:'notas', label:tr('thNotes'), type:'textarea', wide:1},
+        ]} />
+      </>}
     </div>
   );
 }
@@ -1036,9 +1242,9 @@ function App(){
      Faz), así que no pueden contaminar stats, totales ni el Informe Financiero. */
   const reloadBullcore = async ()=>{
     try{
-      const [jobs, mants, liqs] = await Promise.all(
-        ['bullcorejobs','bullcoremantenimientos','bullcoreliquidaciones'].map(listTab));
-      setBdata({ jobs, mants, liqs });
+      const [jobs, mants, liqs, movs] = await Promise.all(
+        ['bullcorejobs','bullcoremantenimientos','bullcoreliquidaciones','bullcoremovimientos'].map(listTab));
+      setBdata({ jobs, mants, liqs, movs });
     }catch(e){ setError(String(e.message||e)); }
   };
   useEffect(()=>{ reload(); reloadBullcore(); },[]);
